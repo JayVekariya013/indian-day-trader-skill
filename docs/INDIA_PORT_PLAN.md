@@ -18,6 +18,8 @@ skills are still US-only until M2-M7, so the pipeline past trader-exit
 
 **M4 done (paper broker):** trader-broker's `ticket.py` is now a local paper broker: `approve` takes the user's explicit yes for one order that trader-risk passed today and fills it in `trader/portfolio.json` at the latest delayed price (no older than 5 minutes, or `--price`) with one tick of slippage and every NSE charge; limit orders fill at the limit or are cancelled; `exits` closes a position at its stop-loss, its target or the 15:10 flat-by; `flatten` goes through risk and a yes; `account` and `log` show the paper account. Alpaca, its desktop config and the third ("Allow once") gate are gone: there is no live order path. The Safety block in every ported skill now says paper only and cites SEBI's FY 2022-23 intraday study (7 in 10 individual intraday traders made net losses). The whole flow (scan, entry, exit, time machine, budget, risk, yes, fill, exits) runs end to end on NSE data.
 
+**M5 done (news):** SEC EDGAR is gone from trader-news. Filings come from three NSE RSS feeds on nsearchives (announcements, financial results, board meetings: one request each for every company), matched to symbols by company name from `trader/universe.txt` or by the symbol in the filing's file name; market-moving subjects (results, board outcomes, KMP changes, insolvency, pledges, deals, exchange queries, suspensions, corporate actions) are flagged, routine ones are not. Headlines: Yahoo `.NS` first, Google News India when Yahoo does not answer. Ran live on 2026-12-02 from the office network (Yahoo blocked, NSE and Google News reachable). Pending: BSE announcements (its API answered 403), the Board_Meetings feed format (it was empty when checked), and NSE's JSON announcement API (needs a browser session).
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -250,7 +252,7 @@ fallback for dual-listed stocks.
 | M2 | scanner (NSE universe, bhavcopy, ORB, GSM/circuit filters) (**done**; ASM list pending) | Find NSE setups |
 | M3 | budget + risk in rupees with charges, tick and band checks (**done**) | Correct sizing and limits |
 | M4 | local paper broker + neutral order shape (**done**) | Full pipeline on paper |
-| M5 | news (NSE/BSE announcements) | Pre-trade checks |
+| M5 | news (NSE announcements, results, board meetings) (**done**; BSE pending) | Pre-trade checks |
 | M6 | ~~real broker adapter~~ dropped by D3 (paper only) | - |
 | M7 | insider tracker, then analyst | Extras |
 | M8 | README, SKILL.md texts, plugin manifest, safety wording | Release |
