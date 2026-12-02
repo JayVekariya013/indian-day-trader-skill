@@ -211,6 +211,53 @@ def inr(x, decimals=2):
     return "%sRs %s%s" % ("-" if neg else "", whole, ("." + frac) if frac else "")
 
 
+# ---------------------------------------------------------------- charges (NSE equity intraday)
+
+# What one intraday round trip costs on top of the price move, from Zerodha's charges page
+# (zerodha.com/charges, read 2026-12-02). Brokerage differs by broker: set yours in
+# trader/config.json under "charges". Statutory charges change rarely but do change: check
+# your broker's contract note against these now and then.
+CHARGES = {
+    "source": "zerodha.com/charges, equity intraday, read 2026-12-02",
+    "brokerage_pct": 0.03,          # per executed order ...
+    "brokerage_max": 20.0,          # ... or Rs 20, whichever is lower
+    "stt_sell_pct": 0.025,          # securities transaction tax, sell side only
+    "exchange_pct": 0.00307,        # NSE transaction charge, both sides
+    "sebi_per_crore": 10.0,         # SEBI turnover fee, both sides
+    "ipft_per_crore": 0.01,         # NSE investor protection fund, both sides
+    "stamp_buy_pct": 0.003,         # stamp duty, buy side only
+    "gst_pct": 18.0,                # on brokerage + exchange + SEBI (+ IPFT) charges
+}
+CRORE = 10000000.0
+
+
+def charges(buy_value, sell_value, rates=None):
+    """Charges for one intraday round trip: a buy of buy_value and a sell of sell_value rupees,
+    one executed order each. -> {"brokerage", "stt", "exchange", "sebi", "ipft", "stamp", "gst", "total"},
+    rupees rounded to the paisa. rates overrides CHARGES key by key."""
+    r = dict(CHARGES)
+    r.update(rates or {})
+    b, s = float(buy_value), float(sell_value)
+
+    def brokerage(v):
+        if v <= 0:
+            return 0.0
+        return min(v * float(r["brokerage_pct"]) / 100.0, float(r["brokerage_max"]))
+    turnover = b + s
+    out = {
+        "brokerage": brokerage(b) + brokerage(s),
+        "stt": s * float(r["stt_sell_pct"]) / 100.0,
+        "exchange": turnover * float(r["exchange_pct"]) / 100.0,
+        "sebi": turnover * float(r["sebi_per_crore"]) / CRORE,
+        "ipft": turnover * float(r["ipft_per_crore"]) / CRORE,
+        "stamp": b * float(r["stamp_buy_pct"]) / 100.0,
+    }
+    out["gst"] = (out["brokerage"] + out["exchange"] + out["sebi"] + out["ipft"]) * float(r["gst_pct"]) / 100.0
+    out = {k: round(v, 2) for k, v in out.items()}
+    out["total"] = round(sum(out.values()), 2)
+    return out
+
+
 # ---------------------------------------------------------------- symbols
 
 def plain_symbol(sym):

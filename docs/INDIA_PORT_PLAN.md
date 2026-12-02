@@ -14,6 +14,8 @@ skills are still US-only until M2-M7, so the pipeline past trader-exit
 
 **M2 done (scanner):** universe from NSE's `EQUITY_L.csv` + `sec_list.csv` (EQ only, BE/BZ and GSM dropped, price band kept per stock); daily scan from Yahoo (default, D7) or `--source bhavcopy` (NSE's own end-of-day files, which this network allows); opening-range scan on the 9:15 range (Yahoo only); rupee turnover filters in crore; circuit flags. Ran live on 2026-12-02 against NSE's real files: 2,402 stocks kept, 40 bhavcopy days in 22 s. Pending: the ASM list (not in NSE's archive files), and the opening-range scan has no source on networks that block Yahoo.
 
+**M3 done (budget + risk):** config in rupees (`*_inr` keys; old `_usd` keys are refused with the new names); round-trip charges (brokerage, STT, NSE transaction, SEBI, IPFT, stamp duty, GST) in the shared `market_in.charges()`, defaults from zerodha.com/charges read 2026-12-02 and overridable per broker; the max loss per trade includes charges; reward:risk is checked before charges and shown after; a neutral NSE order shape (`symbol, exchange, side, qty, product, type, price, trigger_price, validity, stop_loss, target`) replaces Alpaca's; risk adds tick, NSE-list (BE/BZ/GSM), product, circuit, pre-open and IST window checks and drops the US pattern-day-trader rule; no leverage. Weights mode (the v1 long-term split) was removed. trader-broker still speaks Alpaca's format until M4, so its end-to-end tests are skipped until then.
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -244,7 +246,7 @@ fallback for dual-listed stocks.
 | M0 | Branch, decisions D1-D7 (done), verify every **[verify]** item | Facts in hand |
 | M1 | `market_in.py` + entry, exit, timemachine, alerts (**done**, live Yahoo check pending) | Plan and simulate an NSE trade end to end |
 | M2 | scanner (NSE universe, bhavcopy, ORB, GSM/circuit filters) (**done**; ASM list pending) | Find NSE setups |
-| M3 | budget + risk in rupees with charges, tick and band checks | Correct sizing and limits |
+| M3 | budget + risk in rupees with charges, tick and band checks (**done**) | Correct sizing and limits |
 | M4 | local paper broker + neutral order shape | Full pipeline on paper |
 | M5 | news (NSE/BSE announcements) | Pre-trade checks |
 | M6 | ~~real broker adapter~~ dropped by D3 (paper only) | - |

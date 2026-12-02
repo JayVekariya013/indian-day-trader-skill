@@ -11,7 +11,8 @@ from _load import load, ROOT
 mkt = load("trader-alerts", "market_in")
 
 # the skills that run on the NSE clock so far (milestone M1)
-PORTED = ["trader-alerts", "trader-entry", "trader-exit", "trader-scanner", "trader-timemachine"]
+PORTED = ["trader-alerts", "trader-budget", "trader-entry", "trader-exit", "trader-risk", "trader-scanner",
+          "trader-timemachine"]
 D = Decimal
 
 
@@ -95,6 +96,24 @@ class Ticks(unittest.TestCase):
         self.assertEqual(mkt.inr(12345678), "Rs 1,23,45,678.00")
         self.assertEqual(mkt.inr(-50), "-Rs 50.00")
         self.assertEqual(mkt.inr(99.5, 0), "Rs 100")
+
+
+class Charges(unittest.TestCase):
+    def test_an_intraday_round_trip(self):
+        c = mkt.charges(100000, 100500)
+        self.assertEqual(c, {"brokerage": 40.0, "stt": 25.12, "exchange": 6.16, "sebi": 0.2, "ipft": 0.0,
+                             "stamp": 3.0, "gst": 8.34, "total": 82.82})
+
+    def test_brokerage_is_the_lower_of_the_percent_and_rs_20(self):
+        small = mkt.charges(10000, 10000)
+        self.assertEqual(small["brokerage"], 6.0)          # 0.03 % of 10,000 = 3.00 a side
+        self.assertEqual(mkt.charges(10000, 0)["stt"], 0.0)  # STT is sell side only
+        self.assertEqual(mkt.charges(0, 10000)["stamp"], 0.0)  # stamp duty is buy side only
+
+    def test_overrides(self):
+        c = mkt.charges(100000, 100500, {"brokerage_max": 0})
+        self.assertEqual(c["brokerage"], 0.0)
+        self.assertEqual(c["total"], round(c["stt"] + c["exchange"] + c["sebi"] + c["ipft"] + c["stamp"] + c["gst"], 2))
 
 
 class Symbols(unittest.TestCase):
