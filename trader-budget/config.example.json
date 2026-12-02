@@ -32,6 +32,5 @@
     "ipft_per_crore": 0.01,
     "stamp_buy_pct": 0.003,
     "gst_pct": 18.0
-  },
-  "sec_user_agent": "Your Name you@example.com"
+  }
 }

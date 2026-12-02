@@ -22,6 +22,8 @@ skills are still US-only until M2-M7, so the pipeline past trader-exit
 
 **M7 part 1 done (trader-insider):** replaces trader-pelosi. Reads only NSE's open archive files: `bulk.csv` and `block.csv` (merged when a trade is in both), the shareholding-pattern RSS plus each filing's XBRL (promoter holding, pledged shares, change since the last filing seen), and the insider-trading RSS plus each disclosure's XBRL. That RSS was stale when checked (newest 2026-05-02), so the tool warns and gives a manual route through the user's own browser. NSE's JSON API is not used: it needs a browser session cookie, which this pack does not script. Ran live on 2026-12-02.
 
+**M7 part 2 done (trader-analyst):** SEC EDGAR is gone. `facts.py add` parses NSE "Integrated Filing" results pages (nsearchives.nseindia.com/corporate/ixbrl/...): symbol, period, basis, audit status, rounding (lakhs, crores, or INR in actuals) and the income statement, Ind AS and non-Ind AS; the user supplies each filing's link because NSE's open files do not index them. `facts.py yahoo` adds Yahoo's quarterly fundamentals as a separate series (not run live: Yahoo is blocked on the office network). `facts.py show` gives growth against the year-ago and previous quarter, margins, EBITDA and the trailing twelve months on the April-March fiscal year. Six real filings parsed on 2026-12-02; three are test fixtures. `sec_user_agent` removed from the example config.
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -256,7 +258,7 @@ fallback for dual-listed stocks.
 | M4 | local paper broker + neutral order shape (**done**) | Full pipeline on paper |
 | M5 | news (NSE announcements, results, board meetings) (**done**; BSE pending) | Pre-trade checks |
 | M6 | ~~real broker adapter~~ dropped by D3 (paper only) | - |
-| M7 | insider tracker (**done**), then analyst | Extras |
+| M7 | insider tracker, then analyst (**done**) | Extras |
 | M8 | README, SKILL.md texts, plugin manifest, safety wording | Release |
 | M9 | F&O: lot sizes, expiries, option premiums, margin, the F&O ban list; long only per D5 | F&O on paper |
 

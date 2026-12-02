@@ -1,0 +1,1863 @@
+<html>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+ <title>Other Than Bank Details</title>
+<style type="text/css" media="screen">
+
+table {
+    border: 1px solid #d6d6d6;
+    border-collapse: collapse;
+    page-break-after: always;
+    overflow-wrap: break-word;
+    align: center;
+    width: 1075px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+td:has(b) {
+background-color: #e5e5e5;
+}
+
+
+tr:has(td b) th,
+tr:has(td b) td,
+tr:has(th b) th,
+tr:has(th b) td {
+background-color: #e5e5e5;
+}
+
+
+.textalingright{
+   text-align: right;
+}
+/* table:not(.textblocktable):not(.signatoryDetails):not(.signatureDetailsTable):not(.remarksTable):not(.auditqualificationtable):not(.tdAlingLeft)tbody tr td:nth-last-child(1),
+table:not(.textblocktable):not(.signatoryDetails):not(.signatureDetailsTable):not(.remarksTable):not(.auditqualificationtable):not(.tdAlingLeft)tbody tr td:nth-last-child(2),
+table:not(.textblocktable):not(.signatoryDetails):not(.signatureDetailsTable):not(.remarksTable):not(.auditqualificationtable):not(.tdAlingLeft)thead tr th:nth-last-child(1),
+table:not(.textblocktable):not(.signatoryDetails):not(.signatureDetailsTable):not(.remarksTable):not(.auditqualificationtable):not(.tdAlingLeft)thead tr th:nth-last-child(2){
+    width: 15% !important;
+    max-width: 15% !important;
+    word-wrap: break-word;
+} */
+
+.stockExchnageTableLastColwidth tbody tr td:nth-child(3),
+.stockExchnageTableLastColwidth tbody tr td:nth-child(3){
+    width: 15% !important;
+}
+.stockExchnageTableLastColwidth tbody tr td:nth-child(4),
+.stockExchnageTableLastColwidth tbody tr td:nth-child(4){
+    width: 15% !important;
+}
+.customTablewidth3Col tbody tr td:first-child,
+.customTablewidth3Col thead tr th:first-child{
+    width: 5% !important;
+    max-width: 5% !important;
+    word-wrap: break-word;
+}
+
+.customTablewidth3Col tbody tr td:nth-child(2),
+.customTablewidth3Col thead tr th:nth-child(2){
+    width: 60% !important;
+    max-width: 60% !important;
+    word-wrap: break-word;
+}
+.customTablewidth3Col tbody tr td:nth-child(3),
+.customTablewidth3Col thead tr th:nth-child(3){
+    width: 15% !important;
+    max-width: 15% !important;
+    word-wrap: break-word;
+}
+.customTablewidth3Col tbody tr td:nth-child(4),
+.customTablewidth3Col thead tr th:nth-child(4){
+    width: 15% !important;
+    max-width: 15% !important;
+    word-wrap: break-word;
+}
+
+th {
+
+    border-right: 1px solid #d6d6d6;
+    border-bottom: 1px solid #d6d6d6;
+    text-align: left;
+    font-weight: normal;
+    background: white;
+    word-break: initial;
+}
+
+td {
+    border-right: 1px solid #d6d6d6;
+    border-bottom: 1px solid #d6d6d6;
+    font-size: 15px;
+    text-align: right;
+    word-break: initial;
+
+}
+body {
+   margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* First column: left-aligned */
+table td:first-child {
+text-align: left;
+}
+
+.no-align-left{
+    text-align:right !important;
+}
+
+/* Second column: left-aligned */
+table td:nth-child(2):not(.no-align-left) {
+text-align: left !important;
+}
+
+/* All other columns: right-aligned */
+/* table td:nth-child(n+3) {
+text-align: right;
+} */
+
+h1 {
+    margin: 8px;
+    text-align: center;
+}
+
+.l{
+  background: white;
+}
+
+
+
+h3 {
+    margin: 8px;
+    font-size: 18px;
+    height: 20px;
+    text-align: center;
+    background-color: white;
+}
+
+.table-container-1{
+  width: 1075px;
+   overflow-x: auto;
+   border: 1px solid #d6d6d6;
+   margin:auto;
+}
+.table-container{
+width: 1073px;
+overflow-x: auto;
+overflow-y: auto;
+height: 400px;
+border: 1px solid #d6d6d6;
+margin:auto;
+}
+
+
+.table-container-anx{
+width: 1073px;
+overflow-x: auto;
+overflow-y: auto;
+height: 700px;
+border: 1px solid #d6d6d6;
+margin:auto;
+}
+
+.tablescroll {
+    border-collapse: collapse;
+    width: 2500px;
+}
+ .firstColumn {
+    border-right: 1px solid #d6d6d6;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+  .secColumn {
+   top: 45px;
+    border-right: 1px solid #d6d6d6;
+    left: -1;
+    z-index: 100;
+}
+
+
+  .fix4row{
+  position: sticky;
+  top:0px;
+}
+.fixTableHead{
+  position: sticky;
+  top: 64px;
+}
+  .fixTableHeadMain{
+    position: sticky;
+    top: 165px;
+
+}
+
+.txtAlign{
+  text-align: left;
+
+}
+ .fixTableHeadrpt{
+  position: sticky;
+  top: 0;
+  border:1px solid black;
+}
+ .fixthirdrowrpt{
+  position: sticky;
+  top: 61px;
+  border:1px solid black;
+}
+
+.fixfourthrowrpt {
+  position: sticky;
+  top: 121px;
+}
+.fixfourthrowrptNew{
+  position: sticky;
+  top: 123px;
+  border:1px solid black;
+}
+.subtitle_bg{
+    background-color: #e5e5e5;
+}
+
+.gITable td {
+text-align: right;
+}
+
+.remarksTable
+    th{
+        width: 20%;
+        text-align:left;
+    }
+
+    .textblocktable td,
+    .auditqualificationtable td,
+    .signatureDetailsTable td
+    .tdAlingLeft td,
+    .signatoryDetails td{
+        text-align: left;
+    }
+.textblocktable th{
+    width: 20% !important;
+    text-align: left;
+}
+.auditqualificationtable
+    th{
+        text-align:left;
+}
+.signatureDetailsTable{
+        width: 20% !important;
+        text-align:left;
+    }
+.tdAlingLeft th{
+        width: 20% !important;
+        text-align:left;
+    }
+
+.signatoryDetails th{
+        min-width: 20% !important;
+        text-align:left;
+    }
+
+.full-width-table{
+  width: 100vh;
+  margin-left: calc(-47vw + 500px);
+  position: relative;
+}
+
+.wrapper-container{max-width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
+.d-flex-table-head{
+    display: flex;
+    width: 1075px;
+    margin-left: auto;
+    margin-right: auto;
+    justify-content: space-between;
+}
+
+</style>
+
+<body>
+
+
+
+ 
+
+
+ 
+    <br>
+    <h1> INTEGRATED FILING &mdash; Other than Banks </h1>
+
+    <br>
+    <br>
+
+    <div align='center'>
+    <h3 style="font-weight: bold;text-align: center;"> General information about company </h3>
+        <table class="gridtable gITable" cellspacing="5" cellpadding="5">
+
+            <tr>
+                <th>Scrip code</th>
+                <td style="width:15%">000000</td>
+            </tr>
+            <tr>
+                <th>NSE Symbol</th>
+                <td>VALUE360</td>
+            </tr>
+            <tr>
+                <th>MSEI Symbol</th>
+                <td>NOTLISTED</td>
+            </tr>
+            <tr>
+                <th>ISIN</th>
+                <td>INE1E7Y01018</td>
+            </tr>
+            <tr>
+                <th>Name of Company</th>
+                <td>VALUE 360 COMMUNICATIONS LIMITED</td>
+            </tr>
+            <tr>
+                <th>Type of company</th>
+                <td>SME</td>
+            </tr>
+
+            <tr>
+                <th>Class of security</th>
+                <td>Equity</td>
+            </tr>
+            <tr>
+                <th>Date of start of financial year</th>
+                <td>01-04-2025</td>
+            </tr>
+            <tr>
+                <th>Date of end of financial year</th>
+                <td>31-03-2026</td>
+            </tr>
+            <tr>
+                <th>Date of board meeting when results were approved</th>
+                <td>01-06-2026</td>
+            </tr>
+            <tr>
+                <th>Date on which prior intimation of the meeting for considering financial results was
+                    informed to the exchange</th>
+                <td>27-05-2026</td>
+            </tr>
+          <tr>
+                         <th>Description of presentation currency</th>
+                         <td>INR</td>
+                     </tr>
+                    <tr>
+                         <th>Level of rounding used in financial results</th>
+                         <td>Lakhs</td>
+                     </tr>
+            <tr>
+                <th>Reporting Type</th>
+                <td>Half Yearly</td>
+            </tr>
+            <tr>
+                <th>Reporting Quarter</th>
+                <td>Yearly</td>
+            </tr>
+            <tr>
+                <th>Nature of report standalone or consolidated</th>
+                <td>Consolidated</td>
+            </tr>
+            <tr>
+                <th>Whether results are audited or unaudited for the quarter ended</th>
+                <td>Unaudited</td>
+            </tr>
+             <tr>
+                <th>Whether results are audited or unaudited for the Year to date for current period ended/year ended</th>
+                <td>Audited</td>
+            </tr>
+            <tr>
+                <th>Segment Reporting</th>
+                <td>Single segment</td>
+            </tr>
+            <tr>
+                <th>Description of single segment</th>
+                <td>Public Relations Communications</td>
+            </tr>
+            <tr>
+                <th>Start date and time of board meeting</th>
+                <td>01-06-2026 &nbsp;
+                    13:35:00</td>
+            </tr>
+
+                        <tr>
+                <th>End date and time of board meeting</th>
+                <td>01-06-2026 &nbsp; 16:30:00
+                </td>
+            </tr>
+            <tr>
+                <th>Whether cash flow statement is applicable on company</th>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <th>Type of cash flow statement</th>
+                <td>Cash Flow Indirect</td>
+            </tr>
+            <tr>
+                <th>Declaration of unmodified opinion or statement on impact of audit qualification</th>
+                <td> Not applicable</td>
+            </tr>
+
+                          </table>
+    </div>
+    <br><br>
+
+
+
+
+
+
+    
+  <div>
+   <div class="d-flex-table-head">
+    <h3 style="font-weight: bold;text-align: center;"> Financial Results &mdash; Other than Bank</h3>
+    <h3 style="color:red;text-align:right">Amount in (Lakhs)</h3>
+    </div>
+
+        <table class="gridtable stockExchnageTableLastColwidth" cellspacing="5" cellpadding="5" >
+                        <tr>
+                <th colspan="2"><b>Particulars</b></th>
+                <th>3 months/ 6 months ended (dd-mm-yyyy)</th>
+                <th>Year to date figures for current period ended (dd-mm-yyyy)</th>
+            </tr>
+            <tr>
+                <th >A</th>
+                <th>Date of start of reporting period</th>
+                <td class="no-align-left">01-10-2025</td>
+                <td class="no-align-left">01-04-2025</td>
+            </tr>
+            <tr>
+                <th background-color:lightgray;>B</th>
+                <th background-color:lightgray;>Date of end of reporting period</th>
+                <td class="no-align-left">31-03-2026</td>
+                <td class="no-align-left">31-03-2026</td>
+
+            </tr>
+            <tr>
+                <th background-color:lightgray;>C</th>
+                <th background-color:lightgray;>Whether results are audited or unaudited</th>
+                <td class="no-align-left">Unaudited</td>
+                <td class="no-align-left">Audited</td>
+            </tr>
+            <tr>
+                <th background-color:lightgray;>D</th>
+                <th background-color:lightgray;>Nature of report standalone or consolidated</th>
+               <td class="no-align-left">Consolidated </td>
+            <td class="no-align-left">Consolidated </td>
+            </tr>
+
+            <tr>
+                <th class="subtitle_bg"><b>1</b></th>
+                <th colspan="3" class="subtitle_bg"><b>Revenue From Operations</b></th>
+
+            </tr>
+            <tr>
+                <th></th>
+                <th background-color:lightgray;>Revenue from operations</th>
+                <td>3,583.85</td>
+                <td>6,896.01</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th background-color:lightgray;>Other income</th>
+                <td>20.31</td>
+                <td>43.19</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td class="subtitle_bg"></td>
+                <td class="subtitle_bg txtAlign"><b>Total Income</b></td>
+                <td class="subtitle_bg"><b>3,604.16</b></td>
+                <td class="subtitle_bg"><b>6,939.20</b></td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg"><b>2</b></th>
+                <th colspan="3" class="subtitle_bg"><b>Expenses</b></th>
+            </tr>
+            <tr>
+                <th >(a)</th>
+                <th>Cost of materials consumed</th>
+                <td>0.00</td>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th >(b)</th>
+                <th >Purchases of stock-in-trade</th>
+                <td>0.00</td>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th >(c)</th>
+                <th >Changes in inventories of finished goods,
+                    work-in-progress and stock-in-trade</th>
+                <td>0.00</td>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th >(d)</th>
+                <th >Employee benefit expense </th>
+                <td>1,626.11</td>
+                <td>3,153.85</td>
+            </tr>
+            <tr>
+                <th >(e)</th>
+                <th >Finance costs</th>
+                <td>157.57</td>
+                <td>394.31</td>
+
+            </tr>
+            <tr>
+                <th >(f)</th>
+                <th >Depreciation and amortisation expense
+                </th>
+                <td>60.86</td>
+                <td>112.82</td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg"><b>(g)</b></th>
+                <th colspan="3" class="subtitle_bg"><b>Other Expenses</b></th>
+            </tr>
+
+
+
+    
+
+
+
+                        
+                     
+              <tr>
+                <th>1</th>
+                <td>Other expenses</td>
+                <td>587.53</td>
+                <td>1,072.12</td>
+               </tr>
+                                                 
+                     
+              <tr>
+                <th>2</th>
+                <td>Cost of Service</td>
+                <td>494.30</td>
+                <td>796.69</td>
+               </tr>
+                                                 
+                                            
+                                            
+
+
+
+
+            <tr style="background-color:lightgray;">
+                <td class="subtitle_bg"></td>
+                <th class="txtAlign subtitle_bg"><b>Total other expenses</b></th>
+                <td class="subtitle_bg"><b>1,081.83</b></td>
+                <td class="subtitle_bg"><b>1,868.81</b></td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td class="subtitle_bg"></td>
+                <th class="txtAlign subtitle_bg"><b>Total expenses</b></th>
+                <td class="subtitle_bg"><b>2,926.37</b></td>
+                <td class="subtitle_bg"><b>5,529.79</b></td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th class="subtitle_bg">3</th>
+                <th class="subtitle_bg"><b>Profit before exceptional and extraordinary items and tax</b></th>
+                <td class="subtitle_bg"><b>677.79</b></td>
+                <td class="subtitle_bg"><b>1,409.41</b></td>
+            </tr>
+
+            <tr>
+                <th>4</th>
+                <th>Exceptional items </th>
+                <td>0.00</td>
+                <td>0.00</td>
+            </tr>
+            <tr  style="background-color:lightgray;">
+                <th class="subtitle_bg"><b>5</b></th>
+                <th class="txtAlign subtitle_bg"><b>Profit before extraordinary items and tax</b></th>
+                <td class="subtitle_bg"><b>677.79</b></td>
+                <td class="subtitle_bg"><b>1,409.41</b></td>
+            </tr>
+            <tr>
+                <th align="center">6</th>
+                <th>Extraordinary items</th>
+                <td>(2.25)</td>
+                <td>(2.25)</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th class="subtitle_bg"><b>7</b></th>
+                <th class="subtitle_bg txtAlign"><b>Profit before tax </b></th>
+                <td class="subtitle_bg"> 675.54 </td>
+                <td class="subtitle_bg"> 1,407.16 </td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th class="subtitle_bg"><b>8</b></th>
+                <th class="subtitle_bg txtAlign"><b>Tax Expense</b></th>
+                <td colspan="2" class="subtitle_bg"></td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Current tax</th>
+                <td>173.47</td>
+                <td>422.68</td>
+            </tr>
+
+            <tr>
+                <th></th>
+                <th>Deferred tax</th>
+                <td> 3.06</td>
+                <td> (17.51)</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td class="subtitle_bg"><b></b></td>
+                <th class="txtAlign subtitle_bg"><b>Total tax expenses</b></th>
+                <td class="subtitle_bg"><b> 176.53</b></td>
+                <td class="subtitle_bg"><b> 405.17</b></td>
+            </tr>
+
+            <tr style="background-color:lightgray;">
+                <th class="subtitle_bg"><b>9</b></th>
+                <th class="txtAlign subtitle_bg"><b>Net Profit Loss for the period from continuing operations</b></th>
+                <td class="subtitle_bg"><b> 499.01</b></td>
+                <td class="subtitle_bg"><b> 1,001.99</b></td>
+            </tr>
+            <tr>
+                <th>10</th>
+                <th>Profit (loss) from discontinuing operations before tax</th>
+                <td> 0.00</td>
+                <td> 0.00</td>
+            </tr>
+            <tr>
+                <th>11</th>
+                <th>Tax expense of discontinuing operations</th>
+                <td> 0.00</td>
+                <td> 0.00</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th  > <b>12</b></th>
+                <th class=" subtitle_bg"><b>Net profit (loss) from discontinuing operation after tax</b> </th>
+                <td  >0.00</td>
+                <td  >0.00</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th  >  <b>13</b></th>
+                <th > <b>Profit (loss) for period before minority interest</b> </th>
+                <td  >499.01</td>
+                <td  >1,001.99</td>
+            </tr>
+            <tr>
+                <th>14</th>
+                <th>Share of profit (loss) of associates</th>
+                <td> 0.00</td>
+                <td> 0.00</td>
+            </tr>
+            <tr>
+                <th>15</th>
+                <th> Profit (loss) of minority interest</th>
+                <td> 3.48</td>
+                <td> (11.65)</td>
+            </tr>
+
+            <tr style="background-color:lightgray;">
+                <th ><b>16</b></th>
+                <th ><b>Net profit (Loss) for the period </b></th>
+                <td ><b>502.49</b></td>
+                <td><b>990.34</b></td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th >17</th>
+                <th  style="background-color:lightgray;"  colspan="3"><b>Details of equity share capital</b></th>
+          
+            </tr>
+
+
+            <tr>
+                <th></th>
+                <th> Paid-up equity share capital</th>
+                <td> 1,226.08</td>
+                <td> 1,226.08</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Face value of equity share capital</th>
+                <td> 10</td>
+                <td> 10</td>
+            </tr>
+            <tr>
+                <th>18</th>
+                <th> Reserves excluding revaluation reserve</th>
+                <td style="background-color:lightgray;"></td>
+                <td style="background-color:lightgray;"> 2,541.60</td>
+            </tr>
+
+
+        <tr style="background-color:lightgray;">
+                <th >19</th>
+                <th  colspan="3" class="subtitle_bg"> Earnings per equity share</th>
+
+            </tr>
+
+
+
+
+            <tr>
+                <th></th>
+                <th> Basic earnings (loss) per share from continuing and discontinued operations
+                </th>
+                <td> 4.12</td>
+                <td> 8.12</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th> Diluted earnings (loss) per share from continuing and discontinued operations</th>
+                <td> 4.12</td>
+                <td> 8.12</td>
+            </tr>
+            <tr>
+                <th>20</th>
+                <th>Debt equity ratio</th>
+                <td> 0.400</td>
+                <td> 0.400</td>
+            </tr>
+            <tr>
+                <th>21</th>
+                <th>Debt service coverage ratio</th>
+                <td> 0.0</td>
+                <td> -4.3800</td>
+            </tr>
+            <tr>
+                <th>22</th>
+                <th>Interest service coverage ratio</th>
+                <td> 0.0</td>
+                <td> 3.5400</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th >23</th>
+                <th > Disclosure of notes on financial results </th>
+                                <td colspan="2">Textual Information(1)
+                </td>
+                            </tr>
+        </table>
+
+
+
+    </div>
+<br><br>
+    
+        <div>
+    <h3 style="font-weight: bold;text-align: center;">Text Block</h3>
+        <table class="gridtable textblocktable" cellspacing="5" cellpadding="5">
+            
+            <tr>
+                <th> Textual Information(1)</th>
+                <td>1. The above Consolidated audited financial Results for the half year and financial year ended on March 31, 2026 have been reviewed by Audit Committee and approved by the Board of Directors in their respective meetings held on 01st June 2026. Further, the audit of consolidated financial results for the year ended on March 31, 2026, in terms of Regulation 33 of SEBI (Listing Obligations & Disclosure Requirements) Regulations, 2015, as amended from time to time, has been carried out by the statutory auditor of the Holding Company. The statutory auditor have expressed an unmodified opinion on the aforesaid results.      The statements includes the financial information of Value 360 Communications Limited (Holding Company) and Subsidiary Companies (Popkorn PR Plus Communication Private Limited and Smartube Entertainment Private Limited).      2. The financial statements have been prepared in accordance with Indian Generally Accepted Accounting Principles (GAAP).      3. Figures for the previous periods have been regrouped/reclassified, wherever necessary, to confirm to the current period classification.      4. The figures for the half years ended 31st March 2026, 30th September 2025 and 30th September 2024 included in the statement have been extracted from the accounting software of the Company and do not represent audited or reviewed financial results for the respective half years.       5. Company was listed on the stock exchange with effect from 11th May 2026 and is required to present its financial results in compliance with the requirements of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015. Since the listing took place subsequent to 31st March 2026, the Company had not received any proceeds from the Initial Public Offer as at the reporting date         6. The Company has estimated and recognized the impact of implementation of the New Labour Codes under Employee benefits expense for the year ended March 31, 2026. The impact of the same is not material to the results for the year.      7. The business activity of the group falls in single primary business segment.          8. The above figures are available on the website of holding company at  www.value360india.com and stock exchange i.e. www.nseindia.com.      9. The Company has following subsidiary/ wholly owned subsidiary/ associate entities:      Name of Company Status Incorporation date   Popkorn PR Plus Communication Private Limited. subsidiary Company 09.07.2013   Smartube Entertainment Private Limited subsidiary Company 22.08.2013         10. Weighted average no. of equity share is calculated on Proportionate Periodical Basis for shares related to public issue for calculation of Earning per share. Half year EPS is not annualised.</td>
+            </tr>
+        </table>
+    </div>
+    <br><br>
+    
+    <h3 style="font-weight: bold;text-align: center;">Remarks</h3>
+    <table class="gridtable remarksTable" cellspacing="5" cellpadding="5">
+
+           <tr>
+                <th style="width:5%"  >20</th>
+                <th style="width:15%">Debt equity ratio</th>
+                <td style="width:80%"> </td>
+
+            </tr>
+            <tr>
+                <th >21</th>
+                <th >Debt service coverage ratio</th>
+                <td > Such ratios are calculated using balancing approach in half year ended as on 31.03.2026</td>
+            </tr>
+            <tr>
+                <th>22</th>
+                <th>Interest service coverage ratio</th>
+                <td> Such ratios are calculated using balancing approach in half year ended as on 31.03.2026</td>
+
+            </tr>
+
+      </table>
+   <br><br>
+
+
+
+      
+
+            <div class="d-flex-table-head">
+    <h3 style="font-weight: bold;text-align: center;"> Cash flow statement  &mdash; indirect</h3>
+    <h3 style="color:red;text-align:right">Amount in (Lakhs)</h3>
+    </div>
+
+    <div>
+        <table class="gridtable" cellspacing="5" cellpadding="5" >
+            
+            <tr>
+                <th style=" width: 5%;">A</th>
+                <th class="txtAlign">Date of start of reporting period</th>
+                <td class="no-align-left" style=" width:16%;">01-04-2025</td>
+            </tr>
+            <tr>
+                <th>B</th>
+                <th class="txtAlign"> Date of end of reporting period</th>
+                <td class="no-align-left">31-03-2026</td>
+            </tr>
+            <tr>
+                <th>C</th>
+                <th class="txtAlign">Whether results are audited or unaudited</th>
+                <td class="no-align-left">Audited</td>
+            </tr>
+            <tr>
+                <th>D</th>
+                <th class="txtAlign">Nature of report standalone or consolidated</th>
+                <td class="no-align-left">Consolidated</td>
+            </tr>
+
+            <tr style="background-color:lightgray;">
+                <th><b>1</b></th>
+                <th colspan="2"><b>Statement of cash flows</b></th>
+            </tr>
+            <tr  style="background-color:lightgray;">
+                 <td></td>
+                <th colspan="2"><b>Cash flows from used in operating activities</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Profit before extraordinary items and tax</th>
+                <td>1,409.41</td>
+            </tr>
+            <tr  style="background-color:lightgray;" >
+                <th>  <b>2</b></th>
+                <th colspan="2"><b>Adjustments for reconcile profit (loss)</b></th>
+            </tr>
+            <tr   style="background-color:lightgray;">
+               <td></td>
+                <th colspan="2"><b>Adjustments to profit (loss)</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for finance costs</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for depreciation and amortisation expense</th>
+                <td>112.81</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for impairment loss reversal of impairment loss recognised in profit or loss
+                </th>
+                <td>0.00
+                </td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for unrealised foreign exchange losses gains</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for dividend income</th>
+                <td>0.00</td>
+
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for share-based payments</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other adjustments for which cash effects are investing or financing cash flow</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other adjustments to reconcile profit (loss)</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other adjustments for non-cash items</th>
+                <td>(27.63)</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Share of profit and loss from partnership firm or association of persons or limited
+                    liability partnerships</th>
+                <td>0.00
+                </td>
+            </tr>
+            <tr  style="background-color:lightgray;">
+                <td></td>
+                <th  class="txtAlign"><b>Total adjustments to profit (loss)</b></th>
+                <td><b>85.18</b>
+                </td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th><b>3</b></th>
+                <th colspan="2"><b>Adjustments for working capital</b></th>
+            </tr>
+
+            <tr>
+                <th></th>
+                <th>Adjustments for decrease (increase) in inventories</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for decrease (increase) in trade receivables</th>
+                <td>(1,270.50)</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for decrease (increase) in other current assets</th>
+                <td>(160.21)</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for increase (decrease) in trade payables</th>
+                <td>238.18</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for increase (decrease) in other current liabilities</th>
+                <td>(29.04)</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Adjustments for provisions</th>
+                <td>0.00</td>
+            </tr>
+            <tr style="background-color:lightgray;" >
+                 <td></td>
+                <th class="txtAlign"><b>Total adjustments for working capital</b></th>
+                <td><b>(1,221.57)</b></td>
+            </tr>
+            <tr  style="background-color:lightgray;" >
+                 <td></td>
+                <td class="txtAlign"><b>Total adjustments for reconcile profit (loss)</b></td>
+                <td><b>(1,136.39)</b></td>
+            </tr>
+            <tr style="background-color:lightgray;" >
+                  <td></td>
+                <th class="txtAlign"><b>Net cash flows from (used in) operations</b></th>
+                <td><b>273.02</b></td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Dividends received</th>
+                <td>0.00</td>
+            </tr>
+
+            <tr>
+                <th></th>
+                <th>Interest paid</th>
+                <td>(394.31)</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Interest received</th>
+                <td>(33.42)</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Income taxes paid (refund)</th>
+                <td>119.78</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other inflows (outflows) of cash</th>
+                <td>0.00</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td></td>
+                <th class="txtAlign"><b>Net cash flows from (used in) operating activities before extraordinary
+                        items</b></th>
+                <td><b> 514.13</b></td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from extraordinary items</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Payment for extraordinary items</th>
+                <td>0.00</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td></td>
+                <th class="txtAlign"><b>Net cash flows from (used in) operating activities</th>
+                <td><b>514.13</b></td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th align="left" class="1"><b>4</b></th>
+                <th colspan="2"><b>Cash flows from used in investing activities</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash flows from losing control of subsidiaries or other businesses</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash flows used in obtaining control of subsidiaries or other businesses</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other cash receipts from sales of equity or debt instruments of other entities</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other cash payments to acquire equity or debt instruments of other entities</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other cash receipts from sales of interests in joint ventures</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other cash payments to acquire interests in joint ventures</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash receipts from share of profits of partnership firm or association of persons or limited
+                    liability partnerships</th>
+                <td>0.00
+                </td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash payment for investment in partnership firm or association of persons or limited
+                    liability partnerships</th>
+                <td>0.00
+                </td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from sales of property plant and equipment</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Purchase of property plant and equipment</th>
+                <td>66.41</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from sales of intangible assets</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Purchase of intangible assets</th>
+                <td>1,122.04</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash advances and loans made to other parties</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash receipts from repayment of advances and loans made to other parties</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash payments for future contracts, forward contracts, option contracts and swap contracts
+                </th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash receipts from future contracts, forward contracts, option contracts and swap contracts
+                </th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Dividends received</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Interest received</th>
+                <td>33.42</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Income taxes paid (refund)</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other inflows (outflows) of cash</th>
+                <td>(396.07)</td>
+            </tr>
+
+            <tr>
+                <th></th>
+                <th>Proceeds from government grants</th>
+                <td>0.00</td>
+            </tr>
+            <tr >
+                <td></td>
+                <th><b>Net cash flows from (used in) investing activities before extraordinary items</b></th>
+                <td><b>(1,551.10)</b></td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from extraordinary items</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Payment for extraordinary items</th>
+                <td>0.00</td>
+            </tr>
+            <tr style="background-color:lightgray;"  >
+                <td><b></b></td>
+                <th class="txtAlign"><b>Net cash flows from (used in) investing activities</b></th>
+                <td><b>(1,551.10)</b></td>
+            </tr>
+            <tr  style="background-color:lightgray;"   >
+                <td></td>
+                <th colspan="2"><b>Cash flows from used in financing activities</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from issuing shares</th>
+                <td>357.00</td>
+            </tr>
+
+            <tr>
+                <th></th>
+                <th>Proceeds from issuing other equity instruments</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from issuing debentures notes bonds etc</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from borrowings</th>
+                <td>833.78</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Repayments of borrowings</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Dividends paid</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Interest paid</th>
+                <td>394.31</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Income taxes paid (refund)</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Other inflows (outflows) of cash</th>
+                <td>(92.79)</td>
+            </tr>
+
+            <td></td>
+            <tr  style="background-color:lightgray;"  >
+                <td></td>
+                <th ><b>Net cash flows from (used in) financing activities before extraordinary items</b></th>
+                <td><b>703.68</b>
+                </td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Proceeds from extraordinary items</th>
+                <td>0.00 </td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Payment for extraordinary items</th>
+                <td>0.00 </td>
+            </tr>
+            <tr  style="background-color:lightgray;"  >
+                <td><b></b></td>
+                <th class="txtAlign"><b>Net cash flows from (used in) financing activities</b></th>
+                <td><b> 703.68 </b></td>
+            </tr>
+            <tr  style="background-color:lightgray;" >
+                <td></td>
+                <th class="txtAlign"><b>Net increase (decrease) in cash and cash equivalents before effect of
+                        exchange rate changes</b></th>
+                <td><b> (333.29)</b>
+                </td>
+            </tr>
+            <tr  style="background-color:lightgray;">
+                <td align="left" class="1"><b>6</b></td>
+                <th colspan="2"><b>Effect of exchange rate changes on cash and cash equivalents</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Effect of exchange rate changes on cash and cash equivalents</th>
+                <td>0.00 </td>
+            </tr>
+            <tr   style="background-color:lightgray;" >
+                <td><b></b></td>
+                <td class="txtAlign"><b>Net increase (decrease) in cash and cash equivalents</b></td>
+                <td><b>(333.29) </b></td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash and cash equivalents cash flow statement at beginning of period</th>
+                <td>553.17 </td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td><b></b></td>
+                <td class="txtAlign"><b>Cash and cash equivalents cash flow statement at end of period</b></td>
+                <td><b>219.88</b></td>
+            </tr>
+        </table>
+    </div>
+    <br><br>
+     
+ <div class="d-flex-table-head">
+      <h3 style="font-weight: bold;text-align: center;">Statement of Asset and Liabilities</h3>
+      <h3 style="color:red;text-align:right">Amount in (Lakhs)</h3>
+  </div>
+
+        <table class="gridtable" cellspacing="5" cellpadding="5" >
+                        <tr>
+                <th colspan="2" style="font-weight: bold;" class="txtAlign">Particulars</th>
+                <td style="width:15%">Year ended (dd-mm-yyyy)</td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Date of start of reporting period</th>
+                <td class="no-align-left">01-04-2025</td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Date of end of reporting period</th>
+                <td class="no-align-left">31-03-2026</td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Whether results are audited or unaudited</th>
+                <td class="no-align-left">Audited</td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Nature of report standalone or consolidated</th>
+                <td class="no-align-left">Consolidated</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th  ></th>
+                <th colspan="2"  ><b> Equity and liabilities</b></th>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th  ><b>1</b></th>
+                <th colspan="2"  ><b> Shareholders' funds</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Share capital</th>
+                <td>1,226.08</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Reserves and surplus</th>
+                <td>2,541.60</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Money received against share warrants</th>
+                <td>0.00</td>
+            </tr>
+
+            <tr style="background-color:lightgray;">
+                <td  ></td>
+                <th class="subtitle_bg txtAlign"><b> Total shareholders' funds</b></th>
+                <td  ><b>3,767.68</b></td>
+            </tr>
+            <tr>
+                <th>2</th>
+                <th>Share application money pending allotment</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th>3</th>
+                <th>Deferred government grants</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th>4</th>
+                <th>Minority interest</th>
+                <td>4563000</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <td  ><b>5</b></td>
+                <th colspan="3" class="subtitle_bg "><b>Non-current liabilities</b></th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Long-term borrowings</th>
+                <td>937.39</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Deferred tax liabilities (net)</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Foreign currency monetary item translation difference liability account</th>
+                <td>0.00</td>
+            </tr>
+             <tr>
+                            <th  class="subtitle_bg" style="width:5%"></th>
+                            <th  class="subtitle_bg" style="width:65%"><b>Other long-term liabilities </b></th>
+                            <td  class="subtitle_bg" style="width:30%"></td>
+                        </tr>
+
+                                                                    <tr>
+                                <th  >1</th>
+                                <td  >Other long term liabilbities</td>
+                                <td  >0.00</td>
+                             </tr>
+                                                
+                         <tr style="background-color:lightgray;" >
+                                        <td class="subtitle_bg"></td>
+                                        <th class="txtAlign subtitle_bg"><b>Total of Other long-term liabilities </b></th>
+                                        <td class="subtitle_bg"><b>0.00</b></td>
+                                    </tr>
+
+            <tr>
+                <th></th>
+                <th>Long-term provisions</th>
+                <td>220.55</td>
+            </tr>
+
+            <tr  style="background-color:lightgray;">
+                <th ></th>
+                <th class="subtitle_bg txtAlign"><b>Total non-current liabilities</b></th>
+                <td >1,157.94</td>
+            </tr>
+            <tr style="background-color:lightgray;">
+                <th>6</th>
+                <th colspan="2">Current liabilities</th>
+
+            </tr>
+            <tr >
+                <th></th>
+                <th>Short-term borrowings</th>
+                <td>964.67</td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg"></th>
+                <th colspan="2" class="subtitle_bg"> Trade Payables</th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>(A) Total outstanding dues of micro enterprises and small enterprises</th>
+                <td>179.05</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>(B) Total outstanding dues of creditors other than micro enterprises and small enterprises</th>
+                <td>351.57</td>
+            </tr>
+             <tr>
+                <th></th>
+                <th>Total Trade payable</th>
+                <td>530.62</td>
+            </tr>
+           <tr>
+                          <th  class="subtitle_bg" style="width:5%"></th>
+                          <th  class="subtitle_bg" style="width:65%"><b>Other current liabilities </b></th>
+                          <td  class="subtitle_bg" style="width:30%"></td>
+                      </tr>
+                                                                    <tr>
+                                <th  >1</th>
+                                <td  >Other current liabilities</td>
+                                <td  >724.24</td>
+                             </tr>
+                                                
+                         <tr style="background-color:lightgray;" >
+                                        <td class="subtitle_bg"></td>
+                                        <th class="txtAlign subtitle_bg"><b>Total of Other long-term liabilities </b></th>
+                                        <td class="subtitle_bg"><b>724.24</b></td>
+                                    </tr>
+
+
+            <tr>
+                <th></th>
+                <th>Short-term provisions</th>
+                <td>521.59</td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg"></th>
+                <th class="txtAlign subtitle_bg"><b>Total current liabilities </b></th>
+                <td class="subtitle_bg"><b>2,741.12</b></td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg"></th>
+                <th class="txtAlign subtitle_bg"><b>Total equity and liabilities</b></th>
+                <td class="subtitle_bg"><b>7,712.37</b></td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg"></th>
+                <th class="subtitle_bg"><b> Assets</b></th>
+                <td class="subtitle_bg"></td>
+            </tr>
+            <tr>
+                <th class="subtitle_bg">1</th>
+                <th class="subtitle_bg"><b> Non-current assets</b></th>
+                <td class="subtitle_bg"></td>
+            </tr>
+             <tr>
+                <th class="subtitle_bg">i</th>
+                <th class="subtitle_bg"><b> Property, Plant and Equipment and Intangible assets
+                        </b></th>
+                <td class="subtitle_bg"></td>
+            </tr>
+
+
+    <tr>
+                <th></th>
+                <th>Property, Plant and Equipment</th>
+                <td>224.97</td>
+  </tr>	   <tr>
+                <th></th>
+                <th>Producing properties</th>
+                <td>0.00</td>
+  </tr>
+   <tr>
+                <th></th>
+                <th>Intangible assets</th>
+                <td>49.35</td>
+  </tr
+	    <tr>
+                <th></th>
+                <th>Preproducing properties</th>
+                <td>0.00</td>
+  </tr>
+	   <tr>
+                <th></th>
+                <th>Property, Plant and Equipment capital work-in-progress</th>
+                <td>0.00</td>
+  </tr>
+    <tr>
+                <th></th>
+                <th>Intangible assets under development or work-in-progress</th>
+                <td>1,995.65</td>
+  </tr>
+
+
+
+      <tr>
+                <th class="subtitle_bg"></th>
+                <th class="subtitle_bg"><b> Total Property, Plant and Equipment and Intangible assets </b></th>
+                <td class="subtitle_bg">2,269.97</td>
+            </tr>
+              
+
+            <tr>
+                <th>ii</th>
+                <th> Non-current investments</th>
+                <td>264.17</td>
+            </tr>
+            <tr>
+                <th>v</th>
+                <th>Deferred tax assets (net)</th>
+                <td>124.36</td>
+            </tr>
+            <tr>
+                <th>vi</th>
+                <th>Foreign currency monetary item translation difference asset account</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th>vii</th>
+                <th>Long-term loans and advances</th>
+                <td>473.89</td>
+            </tr>
+           <tr>
+                          <th  class="subtitle_bg" style="width:5%"></th>
+                          <th  class="subtitle_bg" style="width:65%"><b>Other non-current assets </b></th>
+                          <td  class="subtitle_bg" style="width:30%"></td>
+                      </tr>
+
+                                                                    <tr>
+                                <th  >1</th>
+                                <td  >Other Non Current Assets</td>
+                                <td  >210.81</td>
+                             </tr>
+                                                                              <tr>
+                                <th  >2</th>
+                                <td  >Goodwill</td>
+                                <td  >256.83</td>
+                             </tr>
+                                                
+                          <tr style="background-color:lightgray;" >
+                                        <td class="subtitle_bg"></td>
+                                        <th class="txtAlign subtitle_bg"><b>Total of Other non-current assets </b></th>
+                                        <td class="subtitle_bg"><b>467.64</b></td>
+                                    </tr>
+
+
+            <tr style="background-color: lightgrey;">
+                <td class="subtitle_bg"></td>
+                <th class="txtAlign subtitle_bg"><b>Total non-current assets</b></th>
+                <td class="subtitle_bg"> 3,600.03</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th colspan="2"><b> Current assets</b></th>
+
+            </tr>
+            <tr>
+                <th></th>
+                <th> Current investments</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Inventories</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Trade receivables</th>
+                <td>3,068.76</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Cash and cash equivalents</th>
+                <td>219.88</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Bank balance other than cash and cash equivalents</th>
+                <td>0.00</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th>Short-term loans and advances</th>
+                <td>0.00</td>
+            </tr>
+          <tr>
+                         <th  class="subtitle_bg" style="width:5%"></th>
+                         <th  class="subtitle_bg" style="width:65%"><b>Other current assets</b></th>
+                         <td  class="subtitle_bg" style="width:30%"></td>
+                     </tr>
+
+                                <tr>
+                    <th  >1</th>
+                    <td  >other current assets</td>
+                    <td  >823.70</td>
+                 </tr>
+                        
+             <tr style="background-color:lightgray;" >
+                            <td class="subtitle_bg"></td>
+                            <th class="txtAlign subtitle_bg"><b>Total of Other current assets </b></th>
+                            <td class="subtitle_bg"><b>823.70</b></td>
+                        </tr>
+
+            <tr>
+                <th class="subtitle_bg"></th>
+                <th class="txtAlign subtitle_bg"><b>Total current assets </b></th>
+                <td class="subtitle_bg"><b>4,112.34</b></td>
+            </tr>
+
+            <tr>
+                <th class="subtitle_bg"></th>
+                <th class="txtAlign subtitle_bg"><b>Total assets </b></th>
+                <td class="subtitle_bg"><b>7,712.37</b></td>
+            </tr>
+
+
+            <tr>
+                <th></th>
+                <th><b>Disclosure of notes on assets and liabilities</b></th>
+                                <td> Textual Information(1)</td>
+                            </tr>
+        </table>
+
+<br><br>
+
+
+
+
+    
+        <div>
+    <h3 style="font-weight: bold;text-align: center;"> Text Block</h3>
+        <table class="gridtable textblocktable" cellspacing="5" cellpadding="5" >
+                        <tr>
+                <th> Textual Information(1)</th>
+                <td>1. The above standalone audited financial Results for the half year and financial year ended on March 31, 2026 have been reviewed by Audit Committee and approved by the Board of Directors in their respective meetings held on May 27, 2026 in compliance with Regulation 33 of the SEBI (Listing Obligations & Disclosure Requirements) Regulations, 2015. The statutory auditor have expressed an unmodified opinion on the aforesaid results.   ,   2. The financial statements have been prepared in accordance with Indian Generally Accepted Accounting Principles (GAAP).      3. Figures for the previous periods have been regrouped/reclassified, wherever necessary, to confirm to the current period classification.      4. The figures of the Half year ended March 31, 2026 are the balancing figures between audited figures in respect of full financial Year ended on March 31, 2026 and the figures for the unaudited half year ended on September 30, 2025.       5. The company has utilised proceeds From IPO as per the Objects stated in the prospectus as details below:   Object of the issue Allocated amount (in Lacs) Funds Utilized Pending to be utilized Remarks if any   1. Funding Capital Expenditure    towards installation of    additional plant and machinery 212.52 LACS 137.15 Lacs 75.37 Lacs  Since Company is in                      process of expansion unutilized funds will be utilized in next year.   To meet working capital requirements 900 LACS 900 Lacs NIL    General Corporate Purpose. 359.24 LACS 359.24 Lacs NIL          6. The Company has estimated and recognized the impact of implementation of the New Labour Codes under Employee benefits expense for the year ended March 31, 2026. The impact of the same is not material to the results for the year.      7. The Company's business activity falls within a single primary business segment.      8. The above figures are available on the website of company at www.shubhshreebiofuels.co.in and stock exchange i.e. www.nseindia.com.      9. The Company has following subsidiary/ wholly owned subsidiary/ associate entities:      Name of Company Status Incorporation date   Ecodensify Solutions Private Limited    subsidiary Company January 9, 2025   Ruralgreen Energy Private Limited subsidiary Company January 11, 2025   Shubhshree Recycling Private Limited wholly owned subsidiary January 15, 2025   Agrizen Bioenergy LLP Associate Entity July 30, 2025   Biosteam LLP Associate Entity December 15, 2025      10. Weighted avg no. of equity share is calculated on Proportionate Periodical Basis for shares related to public issue for calculation of Earning per share. Half year EPS is not annualised.</td>
+            </tr>
+        </table>
+    </div>
+    <br><br>
+      
+    
+    <div>
+     <div class="d-flex-table-head">
+        <h3 style="font-weight: bold;text-align: left;height:7vh;width: 90%;"> Format for Reporting Segment wise Revenue, Results and Capital Employed along with the company
+                           results</h3>
+             <h3 style="color:red;width: 18%;text-align:right">Amount in (Lakhs)</h3>
+      </div>
+
+        <table class="gridtable" cellspacing="5" cellpadding="5">
+            
+            <tr>
+                <th colspan="2"><b>Particulars</b></th>
+                <th>3 months/ 6 month ended (dd-mm-yyyy)</th>
+                <th>Year to date figures for current period
+                    ended (dd-mm-yyyy)</th>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Date of start of reporting  period</th>
+             <td class="no-align-left">01-10-2025 </td>
+            <td class="no-align-left">01-04-2025 </td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Date of end of reporting period</th>
+               <td class="no-align-left">31-03-2026 </td>
+            <td class="no-align-left">31-03-2026 </td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Whether results are audited or unaudited</th>
+                 <td class="no-align-left">Unaudited </td>
+            <td class="no-align-left">Audited </td>
+            </tr>
+            <tr>
+                <th colspan="2" class="txtAlign">Nature of report standalone or
+                    consolidated</th>
+                <td class="no-align-left">Consolidated </td>
+            <td class="no-align-left">Consolidated </td>
+            </tr>
+            <tr>
+                <th><b>1</b></th>
+                <th colspan="7"><b>Segment Revenue (Income) </b></th>
+            </tr>
+            <tr>
+                <th><b></b></th>
+                <th colspan="7"><b>(net sale/income from each segment should
+                        be disclosed)</b></th>
+            </tr>
+
+
+
+                 
+
+
+
+
+
+                <tr>
+                    <th style="width:5%"></th>
+                    <th style="width:65%"class="txtAlign"><b>Total Segment Revenue</b></th>
+                    <td style="width:15%"></td>
+                    <td style="width:15%"></td>
+                </tr>
+
+
+                <tr>
+                    <th></th>
+                    <th><b>Less: Inter segment revenue</b></th>
+                    <td></td>
+                    <td></td>
+                </tr>
+
+                <tr>
+                    <th></th>
+                    <th class="txtAlign"><b>Revenue from operations </b></th>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th><b>2</b></th>
+                    <th colspan="7"><b>Segment Result</b></th>
+                </tr>
+                <tr>
+                    <th><b></b></th>
+                    <th colspan="7"><b>Profit (+) / Loss (-) before tax and
+                            interest from each segment</b></th>
+                </tr>
+
+
+
+     
+
+
+               
+
+
+
+
+
+                    <tr>
+                        <th></th>
+                        <th class="txtAlign"><b>Total Profit before tax</b></th>
+                        <td></td>
+                        <td></td>
+                    </tr>
+
+
+
+                    <tr>
+                        <th></th>
+                        <th class="txtAlign"><b>i. Finance cost</b></th>
+                        <td>  </td>
+                        <td>  </td>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th class="txtAlign"><b>ii. Other Unallocable Expenditure net
+                                off Unallocable income</b></th>
+                        <td>  </td>
+                        <td>  </td>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th class="txtAlign"><b>Profit before tax</b></th>
+                        <td>  </td>
+                        <td>  </td>
+
+                    </tr>
+                    <tr>
+                        <th><b>3</b></th>
+                        <th colspan="7"><b>(Segment Asset - Segment Liabilities)</b>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th><b></b></th>
+                        <th colspan="7"><b>Segment Asset </b></th>
+                    </tr>
+
+
+
+
+
+                        
+
+
+
+
+                        <tr>
+                            <th></th>
+                            <th class="txtAlign"><b>Total Segment Asset</b></th>
+                            <td> </td>
+                            <td>   </td>
+                        </tr>
+                        <tr>
+                            <th></th>
+                            <th class="txtAlign"><b>Un-allocable Assets</b></th>
+                            <td>  </td>
+                            <td>  </td>
+                        </tr>
+                  <tr>
+                            <th></th>
+                            <th class="txtAlign"><b>Net Segment Asset</b></th>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th><b>4</b></th>
+                            <th colspan="7"><b>Segment Liabilities</b></th>
+                        </tr>
+                        <tr>
+                            <th><b></b></th>
+                            <th colspan="7"><b>Segment Liabilities</b></th>
+                        </tr>
+
+
+     
+
+
+                      
+
+
+
+
+
+
+                            <tr>
+                                <th></th>
+                                <th class="txtAlign"><b>Total Segment Liabilities</b></th>
+                                <td> </td>
+                                <td> </td>
+
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th class="txtAlign"><b>Un-allocable Liabilities</b></th>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                          <tr>
+                                <th></th>
+                                <th class="txtAlign"><b>Net Segment Liabilities</b></th>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th><b>Disclosure of notes on segments</b></th>
+                                                                <td colspan="2"></td>
+                                                            </tr>
+        </table>
+    </div>
+<br><br>
+
+        
+
+<br><br>
+
+                    
+
+
+
+
+
+
+
+
+
+
+
+                  
+
+      
+    
+
+
+        
+        <br /><br />
+
+
+    </div>
+
+<script type="text/javascript"  src="/RrsaQxquvxEO/-k/0yIJLSFyyg/imOipGwbtkwmJwVu/AB5YVy8/VCR/MI0k_a14"></script></body>
+
+</html>

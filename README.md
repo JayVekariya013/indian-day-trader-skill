@@ -139,7 +139,7 @@ python3 trader-risk/check.py                                           # PASS / 
 python3 trader-broker/ticket.py show                                   # the tickets, READY or not
 python3 trader-alerts/alerts.py add --from-plan                        # stop, target, flat by close
 python3 trader-alerts/alerts.py check                                  # rings what hit, once
-python3 trader-analyst/facts.py TSLA                                   # quarters, growth, EPS
+python3 trader-analyst/facts.py show TATASTEEL                         # quarters, growth, EPS
 python3 trader-insider/insider.py new                                 # deals, pledges, insider filings
 ```
 

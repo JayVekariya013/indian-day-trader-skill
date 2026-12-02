@@ -1,7 +1,7 @@
 # Status: what is built, what is tested, what is pending
 
 Updated at the end of every milestone. The plan and the reasons behind it are in
-[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-02, M7 part 1 (trader-insider) done; trader-analyst next.
+[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-02, M7 done (trader-insider and trader-analyst); M8 next.
 
 Legend: **Unit** = covered by the offline test suite (`python3 -m unittest discover -s tests`).
 **Live** = run against the real data source. "Synthetic" means the tests use made-up
@@ -22,7 +22,7 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 | trader-broker | M4 | yes (paper only) | 12, synthetic | yes (synthetic day) | No live order path, by decision D3 |
 | trader-news | M5 | yes | 8, synthetic | yes: NSE feeds and Google News (2026-12-02) | Yahoo headlines and price moves not run live |
 | trader-insider (replaces trader-pelosi) | M7 | yes | 11, synthetic | yes: deals, pledges, insider feed (2026-12-02) | NSE's insider-trading RSS is stale (newest item 2026-05-02): the tool says so and gives the manual route |
-| trader-analyst | M7 | **no** (still SEC EDGAR, US) | 13, US data | | |
+| trader-analyst | M7 | yes | 11: 3 real NSE filings + synthetic | yes: 6 real NSE filings parsed (2026-12-02); Yahoo part **not** run live | You give it each NSE results filing (link or saved file); Yahoo fundamentals are automatic where Yahoo is reachable |
 | README, plugin manifest | M8 | **no** | 11 repo checks | | Still describe the US pack in places |
 | F&O | M9 | **no** | | | Decision D5 (long only) still to be pinned down for F&O |
 
@@ -40,12 +40,18 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 - Bulk and block deals (merged when a trade is in both files), promoter holding and pledges from
   shareholding-pattern XBRL with the change since the last filing, SEBI insider-trading disclosures
   from XBRL with a stale-feed warning. trader-pelosi removed. Live. (M7)
+- Quarterly results from NSE Integrated Filings (Ind AS and non-Ind AS, lakhs / crores / actuals,
+  standalone and consolidated kept apart), stored per quarter with growth, margins, EBITDA and the
+  trailing twelve months; Yahoo fundamentals as a separate source. SEC EDGAR removed. Live on NSE. (M7)
 
 ## Pending: to build
 
 - [x] M7: trader-insider (bulk and block deals, promoter pledges, SEBI insider-trading disclosures)
-- [ ] M7: trader-analyst on NSE / BSE quarterly results instead of SEC EDGAR
-- [ ] M8: README, plugin manifest and marketplace entry (still point at the original author's repo and describe the US pack), User-Agent strings
+- [x] M7: trader-analyst on NSE quarterly results instead of SEC EDGAR
+- [ ] trader-analyst cannot find a company's results filing by itself: NSE's open files do not list them
+      (the list is behind NSE's gated API), so you give it the link
+- [ ] M8: README, plugin manifest and marketplace entry (still point at the original author's repo and describe the
+      US pack: SEC setup lines, metrics.example.json, Alpaca, the reel's US examples), User-Agent strings
 - [ ] M9: F&O (lot sizes, expiries, premiums, margin, the F&O ban list); decide what "long only" means there
 - [ ] ASM (additional surveillance) list: not in NSE's archive files, so ASM stocks are not filtered
 - [ ] BSE announcements in trader-news (BSE's API answered 403)
@@ -62,6 +68,8 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 - [ ] **Run the Yahoo-based tools live** on a network that allows Yahoo: trader-entry, trader-timemachine,
       trader-alerts quotes, the scanner's Yahoo daily scan and opening-range scan, news price moves.
       In particular: do Yahoo's `.NS` 5-minute bars start at 09:15 IST, and how late do they arrive?
+- [ ] trader-analyst's Yahoo fundamentals (`facts.py yahoo`): the answer's shape is coded from Yahoo's known
+      format and tested on a synthetic answer only
 - [ ] NSE's Board_Meetings RSS format (the feed was empty when checked)
 - [ ] The 2026 holiday list and the tick-size bands against NSE's own circulars (taken from broker copies)
 - [ ] Charges against a real contract note from your broker
