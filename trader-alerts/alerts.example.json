@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {"id": "pre-open", "type": "pre_open"},
+    {"id": "opening-bell", "type": "opening_bell"},
+    {"id": "reliance-plan-stop", "symbol": "RELIANCE", "type": "stop", "price": 1403.10, "note": "plan stop: opening-range midpoint", "date": "2026-12-01"},
+    {"id": "reliance-plan-target", "symbol": "RELIANCE", "type": "target", "price": 1422.50, "note": "plan target: 1R (one times the risk)", "date": "2026-12-01"},
+    {"id": "reliance-flat-by", "symbol": "RELIANCE", "type": "time", "at": "15:10", "label": "flat by close", "before_close": true, "date": "2026-12-01"},
+    {"id": "tcs-move-3", "symbol": "TCS", "type": "pct_move", "pct": 3}
+  ]
+}
