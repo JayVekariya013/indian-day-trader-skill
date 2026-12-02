@@ -48,8 +48,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_in as mkt  # noqa: E402  the NSE calendar and symbols (shared by every skill)
 
 NSE_UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-          "indian-day-trader-skill/2.0")   # NSE's archive drops requests that do not look like a browser
-UA = "Mozilla/5.0 (compatible; indian-day-trader-skill/2.0)"
+          "indian-day-trader-skill/1.0")   # NSE's archive drops requests that do not look like a browser
+UA = "Mozilla/5.0 (compatible; indian-day-trader-skill/1.0; +https://github.com/JayVekariya013/indian-day-trader-skill)"
 YAHOO_TS = ("https://%s.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/%s"
             "?symbol=%s&type=%s&period1=%d&period2=%d")
 YAHOO_TYPES = {"quarterlyTotalRevenue": "revenue", "quarterlyNetIncome": "net_profit",

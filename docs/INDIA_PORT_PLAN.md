@@ -24,6 +24,8 @@ skills are still US-only until M2-M7, so the pipeline past trader-exit
 
 **M7 part 2 done (trader-analyst):** SEC EDGAR is gone. `facts.py add` parses NSE "Integrated Filing" results pages (nsearchives.nseindia.com/corporate/ixbrl/...): symbol, period, basis, audit status, rounding (lakhs, crores, or INR in actuals) and the income statement, Ind AS and non-Ind AS; the user supplies each filing's link because NSE's open files do not index them. `facts.py yahoo` adds Yahoo's quarterly fundamentals as a separate series (not run live: Yahoo is blocked on the office network). `facts.py show` gives growth against the year-ago and previous quarter, margins, EBITDA and the trailing twelve months on the April-March fiscal year. Six real filings parsed on 2026-12-02; three are test fixtures. `sec_user_agent` removed from the example config.
 
+**M8 done (release):** README rewritten for the Indian pack (install from JayVekariya013/indian-day-trader-skill, the eleven skills, a synthetic RELIANCE walk-through, NSE fine print: paper only, charges, MIS square-off, SEBI's intraday study, Indian tax treatment). Plugin `indian-day-trader-skill` 1.0.0 and its marketplace entry point at that repo; the LICENSE keeps Jake Schincariol's MIT notice and adds the port's line; every User-Agent names this repo. The repo tests check all of it.
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -259,7 +261,7 @@ fallback for dual-listed stocks.
 | M5 | news (NSE announcements, results, board meetings) (**done**; BSE pending) | Pre-trade checks |
 | M6 | ~~real broker adapter~~ dropped by D3 (paper only) | - |
 | M7 | insider tracker, then analyst (**done**) | Extras |
-| M8 | README, SKILL.md texts, plugin manifest, safety wording | Release |
+| M8 | README, SKILL.md texts, plugin manifest, safety wording (**done**) | Release |
 | M9 | F&O: lot sizes, expiries, option premiums, margin, the F&O ban list; long only per D5 | F&O on paper |
 
 M1-M4 is the usable core: everything needed to paper-trade NSE intraday.

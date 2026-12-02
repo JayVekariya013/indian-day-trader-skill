@@ -1,7 +1,7 @@
 # Status: what is built, what is tested, what is pending
 
 Updated at the end of every milestone. The plan and the reasons behind it are in
-[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-02, M7 done (trader-insider and trader-analyst); M8 next.
+[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-02, M8 done (release: README, plugin manifest, licence, User-Agents). Next: M9 (F&O) and the pending lists below.
 
 Legend: **Unit** = covered by the offline test suite (`python3 -m unittest discover -s tests`).
 **Live** = run against the real data source. "Synthetic" means the tests use made-up
@@ -23,7 +23,7 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 | trader-news | M5 | yes | 8, synthetic | yes: NSE feeds and Google News (2026-12-02) | Yahoo headlines and price moves not run live |
 | trader-insider (replaces trader-pelosi) | M7 | yes | 11, synthetic | yes: deals, pledges, insider feed (2026-12-02) | NSE's insider-trading RSS is stale (newest item 2026-05-02): the tool says so and gives the manual route |
 | trader-analyst | M7 | yes | 11: 3 real NSE filings + synthetic | yes: 6 real NSE filings parsed (2026-12-02); Yahoo part **not** run live | You give it each NSE results filing (link or saved file); Yahoo fundamentals are automatic where Yahoo is reachable |
-| README, plugin manifest | M8 | **no** | 11 repo checks | | Still describe the US pack in places |
+| README, plugin manifest, licence | M8 | yes | 12 repo checks | n/a | Plugin `indian-day-trader-skill` 1.0.0, your repo; the original author credited (MIT) |
 | F&O | M9 | **no** | | | Decision D5 (long only) still to be pinned down for F&O |
 
 ## Built and tested
@@ -43,6 +43,9 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 - Quarterly results from NSE Integrated Filings (Ind AS and non-Ind AS, lakhs / crores / actuals,
   standalone and consolidated kept apart), stored per quarter with growth, margins, EBITDA and the
   trailing twelve months; Yahoo fundamentals as a separate source. SEC EDGAR removed. Live on NSE. (M7)
+- Release files: README for the Indian pack, plugin and marketplace manifests pointing at
+  JayVekariya013/indian-day-trader-skill, the original MIT notice kept with the port's line added,
+  User-Agents naming this repo. (M8)
 
 ## Pending: to build
 
@@ -50,8 +53,7 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 - [x] M7: trader-analyst on NSE quarterly results instead of SEC EDGAR
 - [ ] trader-analyst cannot find a company's results filing by itself: NSE's open files do not list them
       (the list is behind NSE's gated API), so you give it the link
-- [ ] M8: README, plugin manifest and marketplace entry (still point at the original author's repo and describe the
-      US pack: SEC setup lines, metrics.example.json, Alpaca, the reel's US examples), User-Agent strings
+- [x] M8: README, plugin manifest and marketplace entry, licence credit, User-Agent strings
 - [ ] M9: F&O (lot sizes, expiries, premiums, margin, the F&O ban list); decide what "long only" means there
 - [ ] ASM (additional surveillance) list: not in NSE's archive files, so ASM stocks are not filtered
 - [ ] BSE announcements in trader-news (BSE's API answered 403)
@@ -74,3 +76,4 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 - [ ] The 2026 holiday list and the tick-size bands against NSE's own circulars (taken from broker copies)
 - [ ] Charges against a real contract note from your broker
 - [ ] A full trading day on paper with real prices, from scan to flat-by
+- [ ] Installing the plugin from GitHub (`/plugin marketplace add JayVekariya013/indian-day-trader-skill`)

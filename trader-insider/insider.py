@@ -60,7 +60,7 @@ SHP_FEED = ARCHIVE + "RSS/Shareholding_Pattern.xml"
 PIT_FEED = ARCHIVE + "RSS/Insider_Trading.xml"
 PIT_PAGE = "https://www.nseindia.com/companies-listing/corporate-filings-insider-trading"
 NSE_UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-          "indian-day-trader-skill/2.0")   # NSE's archive drops requests that do not look like a browser
+          "indian-day-trader-skill/1.0")   # NSE's archive drops requests that do not look like a browser
 KEEP_DAYS = 60
 STALE_DAYS = 7
 HIGH_PLEDGE = 0.25   # a quarter or more of the promoter holding pledged is flagged

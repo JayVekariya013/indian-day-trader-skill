@@ -5,12 +5,14 @@ import unittest
 
 from _load import ROOT
 
-# v2, the day-trading pack: the eleven folders the reel's repo card shows
+# the Indian pack: eleven skill folders at the root
 SKILLS = ["trader-scanner", "trader-news", "trader-entry", "trader-exit", "trader-timemachine",
           "trader-risk", "trader-budget", "trader-broker", "trader-alerts", "trader-analyst",
           "trader-insider"]
-ABOUT = ("11 Claude skills for day trading: scan thousands of charts, track breaking news, time every "
-         "entry and exit, and replay every outcome before you risk a dollar.")
+ABOUT = ("11 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every "
+         "entry and exit, size every trade with Indian charges included, and replay every outcome before you risk a "
+         "rupee. Paper trading only.")
+REPO = "JayVekariya013/indian-day-trader-skill"
 # skills on the way to an order carry the safety block
 ORDER_PATH = ["trader-scanner", "trader-entry", "trader-exit", "trader-timemachine", "trader-budget",
               "trader-insider", "trader-risk", "trader-broker", "trader-alerts"]
@@ -60,23 +62,26 @@ class Repo(unittest.TestCase):
     def test_plugin_manifest_points_at_the_root_skills(self):
         with open(os.path.join(ROOT, ".claude-plugin", "plugin.json")) as fh:
             plugin = json.load(fh)
-        self.assertEqual(plugin["name"], "day-trader-skill")
+        self.assertEqual(plugin["name"], "indian-day-trader-skill")
         self.assertEqual(plugin["skills"], "./")
         self.assertEqual(plugin["description"], ABOUT)
+        self.assertEqual(plugin["repository"], "https://github.com/" + REPO)
         with open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")) as fh:
             market = json.load(fh)
-        self.assertEqual(market["name"], "day-trader-skill")
-        self.assertEqual(market["plugins"][0]["name"], "day-trader-skill")
+        self.assertEqual(market["name"], "indian-day-trader-skill")
+        self.assertEqual(market["plugins"][0]["name"], "indian-day-trader-skill")
+        self.assertEqual(market["plugins"][0]["homepage"], "https://github.com/" + REPO)
 
-    def test_readme_carries_the_reel_copy(self):
+    def test_readme_install_and_credit(self):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
             readme = " ".join(fh.read().split())
-        self.assertTrue(readme.startswith("# The Day Trader skill"))
+        self.assertTrue(readme.startswith("# The Indian Day Trader skill"))
         for line in (ABOUT,
-                     "https://github.com/Jakeschincariol/day-trader-skill install skill",
-                     "/plugin marketplace add Jakeschincariol/day-trader-skill",
-                     "/plugin install day-trader-skill@day-trader-skill",
-                     "## Fine print"):
+                     "https://github.com/%s install skill" % REPO,
+                     "/plugin marketplace add %s" % REPO,
+                     "/plugin install indian-day-trader-skill@indian-day-trader-skill",
+                     "## Fine print", "Paper only.",
+                     "https://github.com/Jakeschincariol/day-trader-skill"):    # the original, credited (MIT)
             self.assertIn(line, readme)
         for s in SKILLS:
             self.assertIn("/" + s, readme, s)
@@ -127,6 +132,12 @@ class Repo(unittest.TestCase):
         self.assertIs(cfg["require_stop"], True)
         self.assertIs(cfg.get("allow_short", False), False)
         self.assertIs(cfg.get("allow_leverage", False), False)
+
+    def test_the_licence_keeps_the_original_notice(self):
+        with open(os.path.join(ROOT, "LICENSE")) as fh:
+            text = fh.read()
+        self.assertIn("Copyright (c) 2026 Jake Schincariol", text)
+        self.assertIn("Copyright (c) 2026 JayVekariya013 (India port)", text)
 
     def test_paper_trading_is_the_default(self):
         with open(os.path.join(ROOT, "trader-budget", "config.example.json")) as fh:

@@ -86,10 +86,10 @@ import urllib.error
 import urllib.request
 import zipfile
 
-UA = "Mozilla/5.0 (compatible; day-trader-skill/2.0; +https://github.com/Jakeschincariol/day-trader-skill)"
+UA = "Mozilla/5.0 (compatible; indian-day-trader-skill/1.0; +https://github.com/JayVekariya013/indian-day-trader-skill)"
 YAHOO_HOSTS = ("https://query2.finance.yahoo.com", "https://query1.finance.yahoo.com")
 NSE_UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 "
-          "indian-day-trader-skill/2.0")   # NSE's archive drops requests that do not look like a browser
+          "indian-day-trader-skill/1.0")   # NSE's archive drops requests that do not look like a browser
 NSE_ARCHIVE = "https://nsearchives.nseindia.com/content/"
 EQUITY_FILE = "EQUITY_L.csv"       # every NSE-listed equity: symbol, name, series
 BANDS_FILE = "sec_list.csv"        # each security's price band and GSM surveillance stage

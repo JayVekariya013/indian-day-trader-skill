@@ -78,7 +78,7 @@ with `"before_close": true` moves up with the close on a short session, so
 - `yahoo` (default): `query2.finance.yahoo.com/v8/finance/chart/<SYMBOL>.NS`,
   an unofficial free JSON endpoint, one request per ticker, half a second
   apart. On a 429 it waits and tries once more; on a 429 or a 5xx after that
-  it tries `query1`. It identifies itself as `day-trader-skill/2.0`.
+  it tries `query1`. It identifies itself as `indian-day-trader-skill/1.0`.
 - `bse`: the same endpoint with the BSE listing (`<SYMBOL>.BO`), for a second
   opinion or when the NSE quote is missing.
 - Free quotes are unofficial, delayed and can lag. They are fine for alerts
