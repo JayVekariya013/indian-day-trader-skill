@@ -12,6 +12,8 @@ and 5-minute bars on the 09:15 grid and how late they arrive. The other seven
 skills are still US-only until M2-M7, so the pipeline past trader-exit
 (budget, risk, broker) is not usable for NSE trades yet.
 
+**M2 done (scanner):** universe from NSE's `EQUITY_L.csv` + `sec_list.csv` (EQ only, BE/BZ and GSM dropped, price band kept per stock); daily scan from Yahoo (default, D7) or `--source bhavcopy` (NSE's own end-of-day files, which this network allows); opening-range scan on the 9:15 range (Yahoo only); rupee turnover filters in crore; circuit flags. Ran live on 2026-12-02 against NSE's real files: 2,402 stocks kept, 40 bhavcopy days in 22 s. Pending: the ASM list (not in NSE's archive files), and the opening-range scan has no source on networks that block Yahoo.
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -241,7 +243,7 @@ fallback for dual-listed stocks.
 | --- | --- | --- |
 | M0 | Branch, decisions D1-D7 (done), verify every **[verify]** item | Facts in hand |
 | M1 | `market_in.py` + entry, exit, timemachine, alerts (**done**, live Yahoo check pending) | Plan and simulate an NSE trade end to end |
-| M2 | scanner (NSE universe, bhavcopy, ORB, ASM/circuit filters) | Find NSE setups |
+| M2 | scanner (NSE universe, bhavcopy, ORB, GSM/circuit filters) (**done**; ASM list pending) | Find NSE setups |
 | M3 | budget + risk in rupees with charges, tick and band checks | Correct sizing and limits |
 | M4 | local paper broker + neutral order shape | Full pipeline on paper |
 | M5 | news (NSE/BSE announcements) | Pre-trade checks |
