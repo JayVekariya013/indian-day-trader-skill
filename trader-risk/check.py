@@ -486,7 +486,7 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=
             over = (q > held + 1e-9) if q is not None else held <= 0
             if over and not c.get("allow_short"):
                 reasons.append("short: selling more %s than you hold (%s shares); short selling is off. "
-                               "If you bought it, record the fill first (ticket.py fill)" % (sym, _num(held)))
+                               "Paper positions are in trader/portfolio.json (ticket.py account)" % (sym, _num(held)))
 
         # circuits
         pc = prev_close.get(sym)

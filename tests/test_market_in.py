@@ -11,7 +11,7 @@ from _load import load, ROOT
 mkt = load("trader-alerts", "market_in")
 
 # the skills that run on the NSE clock so far (milestone M1)
-PORTED = ["trader-alerts", "trader-budget", "trader-entry", "trader-exit", "trader-risk", "trader-scanner",
+PORTED = ["trader-alerts", "trader-broker", "trader-budget", "trader-entry", "trader-exit", "trader-risk", "trader-scanner",
           "trader-timemachine"]
 D = Decimal
 

@@ -1,3 +1,6 @@
+"""trader-broker tests: the local paper broker for NSE intraday orders. Prices are SYNTHETIC
+(the RELIANCE plan from tests/nse_synth.py: entry 1412.80, stop 1403.10, target 1422.50), not market data."""
+
 import io
 import json
 import os
@@ -6,303 +9,243 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 
-from _load import load, ROOT, FIX
+from _load import load, ROOT
 
 ticket = load("trader-broker", "ticket")
 check = load("trader-risk", "check")
-
 CFG_PATH = os.path.join(ROOT, "trader-budget", "config.example.json")
-ORDERS_PATH = os.path.join(FIX, "trader-risk", "orders-tsla.json")
-PLAN_PATH = os.path.join(FIX, "trader-budget", "plan-tsla.json")
-NOW = "2026-10-19 10:15"
-TODAY = "2026-10-19"
-AAPL = {"symbol": "AAPL", "side": "buy", "notional": "1250", "type": "market", "time_in_force": "day"}
-BATCH = ["AAPL", "AXP", "GOOGL", "KO", "BAC"]
-TSLA_CALL = {"symbol": "TSLA", "side": "buy", "qty": "8", "type": "market", "time_in_force": "day",
-             "order_class": "bracket", "take_profit_limit_price": "370.04", "stop_loss_stop_price": "358.32"}
-TSLA_PLAIN = ("BUY 8 TSLA, market, good for today / stop-loss 358.32 / take-profit 370.04 / max loss about "
-              "$46.88 if the stop fills at 358.32 (it can fill worse in a fast market)")
 
 
-def tsla(**over):
-    with open(ORDERS_PATH) as fh:
-        o = json.load(fh)["orders"][0]
+def order(**over):
+    o = {"symbol": "RELIANCE", "exchange": "NSE", "side": "buy", "qty": 44, "product": "MIS", "type": "market",
+         "validity": "DAY", "stop_loss": 1403.1, "target": 1422.5, "why": "opening-range breakout on RELIANCE",
+         "plan": {"entry": 1412.8, "stop": 1403.1, "target": 1422.5, "tick": 0.1, "max_loss": 492.58,
+                  "flat_by": "15:10"}}
     o.update(over)
     return o
 
 
-def run(argv):
-    out, err = io.StringIO(), io.StringIO()
-    with redirect_stdout(out), redirect_stderr(err):
-        code = ticket.main(argv)
-    return code, out.getvalue(), err.getvalue()
-
-
 class ExplicitYes(unittest.TestCase):
-    def yes(self, reply, order=AAPL, batch=BATCH):
-        return ticket.parse_yes(reply, order, batch)[0]
+    def test_only_a_plain_yes_for_this_order_counts(self):
+        o = order()
+        batch = ["RELIANCE", "TCS"]
+        for reply in ("yes", "Yes.", "y", "yes 44", "yes, 44 RELIANCE", "yes 492.58"):
+            self.assertTrue(ticket.parse_yes(reply, o, batch)[0], reply)
+        for reply, why in (("sure", "starts with \"yes\""), ("ok", "starts with \"yes\""),
+                           ("yes to all", "not a batch"), ("yes?", "a question"), ("yes but wait", "a doubt"),
+                           ("yes TCS", "names TCS"), ("yes 50", "the reply says 50"), ("", "empty")):
+            ok, msg = ticket.parse_yes(reply, o, batch)
+            self.assertFalse(ok, reply)
+            self.assertIn(why, msg)
 
-    def test_plain_yes_counts(self):
-        for r in ("yes", "Yes.", "YES", "y", "yes place it", "Yes, buy it", "yes AAPL", "yes $1,250 of AAPL",
-                  "yes 1250"):
-            self.assertTrue(self.yes(r), r)
+    def test_the_fingerprint_is_the_risk_checks(self):
+        for o in (order(), order(qty=43), order(type="limit", price=1412.0)):
+            self.assertEqual(ticket.fingerprint(o), check.fingerprint(o))
+        self.assertEqual(ticket.fingerprint(order()), ticket.fingerprint(order(why="x", plan={})))
 
-    def test_anything_else_does_not(self):
-        for r in ("", "sure", "ok", "okay", "go", "do it", "yeah", "yep", "absolutely", "send it",
-                  "yes to all", "yes, all of them", "yes to the rest", "yes both",
-                  "yes AXP", "yes 1000", "yes but make it 1000", "yes?", "no", "not yes",
-                  "yes, wait", "yes if it is under 340"):
-            self.assertFalse(self.yes(r), r)
-
-    def test_amount_must_match_this_order(self):
-        sell = {"symbol": "KO", "side": "sell", "qty": "3", "type": "market", "time_in_force": "day"}
-        self.assertTrue(self.yes("yes sell 3 KO", sell))
-        self.assertFalse(self.yes("yes sell 4", sell))
-
-    def test_a_bracket_yes(self):
-        o = tsla()
-        for r in ("yes", "yes 8 TSLA", "yes 358.32", "yes max loss 46.88", "yes target 370.04"):
-            self.assertTrue(self.yes(r, o, ["TSLA"]), r)
-        for r in ("yes 9", "yes 10 TSLA", "yes but stop at 357", "yes, stop 358.32", "yes AAPL", "sure"):
-            self.assertFalse(self.yes(r, o, ["TSLA", "AAPL"]), r)
+    def test_the_ticket_in_plain_words(self):
+        self.assertEqual(ticket.plain(order()),
+                         "BUY 44 RELIANCE on NSE, MIS intraday, market, good for today / stop-loss 1403.10 / "
+                         "target 1422.50 / max loss about Rs 492.58 with charges if the stop fills at 1403.10 (it "
+                         "can fill worse in a fast market, or not at all at a circuit)")
 
 
-class TicketShape(unittest.TestCase):
-    def test_tool_input_is_the_alpaca_call(self):
-        o = dict(AAPL, why="from a list")
-        self.assertEqual(ticket.tool_input(o), AAPL)
-        self.assertEqual(ticket.tool_input({"symbol": "KO", "side": "buy", "qty": 3, "type": "limit",
-                                            "limit_price": 89.5, "time_in_force": "day"}),
-                         {"symbol": "KO", "side": "buy", "qty": "3", "type": "limit", "limit_price": "89.5",
-                          "time_in_force": "day"})
-
-    def test_the_bracket_call_leaves_out_why_and_plan(self):
-        self.assertEqual(ticket.tool_input(tsla()), TSLA_CALL)
-        self.assertEqual(ticket.fingerprint(tsla()), ticket.fingerprint(TSLA_CALL))
-
-    def test_plain_english(self):
-        self.assertEqual(ticket.plain(AAPL), "BUY $1,250 of AAPL, market order, good for today")
-        self.assertEqual(ticket.plain({"symbol": "KO", "side": "sell", "qty": "1", "type": "limit",
-                                       "limit_price": "95", "time_in_force": "gtc"}),
-                         "SELL 1 share of KO, limit order at $95, good until canceled")
-        self.assertEqual(ticket.plain(tsla()), TSLA_PLAIN)
-        lim = tsla(type="limit", limit_price="364.00")
-        self.assertEqual(ticket.plain(lim).split(" / ")[0], "BUY 8 TSLA, limit 364.00, good for today")
-        self.assertEqual(ticket.max_loss(lim), (45.44, 358.32))
-        no_plan = dict(TSLA_CALL)
-        self.assertEqual(ticket.max_loss(no_plan), (None, 358.32))
-
-
-class DesktopConfig(unittest.TestCase):
-    def test_example_is_paper_with_placeholder_keys(self):
-        with open(os.path.join(ROOT, "trader-broker", "claude_desktop_config.example.json")) as fh:
-            server = json.load(fh)["mcpServers"]["alpaca"]
-        self.assertEqual((server["command"], server["args"]), ("uvx", ["alpaca-mcp-server"]))
-        self.assertEqual(server["env"]["ALPACA_PAPER_TRADE"], "true")
-        for k in ("ALPACA_API_KEY", "ALPACA_SECRET_KEY"):
-            self.assertIn("NEVER_IN_CHAT", server["env"][k])
-
-
-@unittest.skip("M4: trader-broker still speaks Alpaca's order format; trader-risk now checks the NSE order "
-               "shape, so this end-to-end flow waits for the local paper broker (docs/INDIA_PORT_PLAN.md)")
-class Flow(unittest.TestCase):
+class Paper(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
-        self.orders = os.path.join(self.d, "orders.json")
-        shutil.copy(ORDERS_PATH, self.orders)
-        self.cfg = os.path.join(self.d, "config.json")
-        shutil.copy(CFG_PATH, self.cfg)
-        self.risk = os.path.join(self.d, "state", "risk.json")
-        self.state = os.path.join(self.d, "state", "broker.json")
-        self.pf = os.path.join(self.d, "portfolio.json")
-        self.none = os.path.join(self.d, "none")
+        self.cwd = os.getcwd()
+        os.chdir(self.d)
+        os.mkdir("trader")
+        shutil.copy(CFG_PATH, os.path.join("trader", "config.json"))
+        with open(os.path.join("trader", "universe.txt"), "w") as fh:
+            fh.write("RELIANCE|Reliance Industries Limited|No Band\n")
+        self.write_orders([order()])
 
     def tearDown(self):
+        os.chdir(self.cwd)
         shutil.rmtree(self.d)
 
-    def args(self, *extra, **kw):
-        return list(extra) + ["--orders", self.orders, "--config", self.cfg, "--risk", self.risk,
-                              "--state", self.state, "--now", kw.get("now", NOW)]
+    def write_orders(self, orders):
+        with open(os.path.join("trader", "orders.json"), "w") as fh:
+            json.dump({"orders": orders}, fh)
 
-    def run_risk(self, now=NOW):
+    def run_ticket(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = ticket.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def risk(self, now="2026-12-01 09:46"):
         with redirect_stdout(io.StringIO()):
-            return check.main(["--orders", self.orders, "--config", self.cfg, "--portfolio", self.pf,
-                               "--prices", self.none, "--state", self.state, "--now", now, "--out", self.risk])
+            return check.main(["--now", now])
 
-    def state_doc(self):
-        with open(self.state) as fh:
+    def account(self):
+        with open(os.path.join("trader", "portfolio.json")) as fh:
             return json.load(fh)
 
+    def buy(self, price="1413.10", now="2026-12-01 09:47"):
+        self.risk()
+        return self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", price, "--now", now)
+
     def test_nothing_is_ready_before_the_risk_check(self):
-        code, text, _ = run(self.args("show"))
+        code, text, _ = self.run_ticket("show", "--now", "2026-12-01 09:46")
         self.assertEqual(code, 1)
-        self.assertIn("NOT READY", text)
-        self.assertNotIn("Reply \"yes\"", text)
-        code, _, err = run(self.args("approve", "--index", "1", "--reply", "yes"))
+        self.assertIn("NOT READY: trader-risk has not checked these orders", text)
+        code, _, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                       "--now", "2026-12-01 09:47")
         self.assertEqual(code, 1)
         self.assertIn("not ready", err)
+        self.assertFalse(os.path.exists(os.path.join("trader", "portfolio.json")))
 
-    def test_the_full_two_yes_flow(self):
-        self.assertEqual(self.run_risk(), 0)
-        code, text, _ = run(self.args("show", "--index", "1"))
+    def test_a_yes_fills_once_on_paper_with_slippage_and_charges(self):
+        self.risk()
+        code, text, _ = self.run_ticket("show", "--now", "2026-12-01 09:46")
         self.assertEqual(code, 0)
-        self.assertIn("ORDER 1 of 1, PAPER account, Alpaca", text)
-        for part in TSLA_PLAIN.split(" / "):
-            self.assertIn("  " + part + "\n", text)
-        self.assertIn("READY: trader-risk PASS", text)
-        self.assertIn('"order_class": "bracket"', text)
-        self.assertIn('"stop_loss_stop_price": "358.32"', text)
-        self.assertNotIn('"plan"', text)
-        self.assertNotIn('"why"', text)
-        self.assertIn("Allow once", text)
-
-        code, text, _ = run(self.args("approve", "--index", "1", "--reply", "sure"))
+        self.assertIn("READY: trader-risk PASS, waiting for your yes", text)
+        code, text, _ = self.run_ticket("approve", "--index", "1", "--reply", "sure", "--price", "1413.10",
+                                        "--now", "2026-12-01 09:47")
         self.assertEqual(code, 1)
         self.assertIn("Not recorded", text)
-        self.assertFalse(os.path.exists(self.state))
+        code, text, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                          "--now", "2026-12-01 09:47")
+        self.assertEqual(code, 0, err)
+        self.assertIn("Filled on paper: BUY 44 RELIANCE at 1413.20 (last 1413.10, as given). Charges Rs 26.20. "
+                      "Cash now Rs 37,793.00.", text)
+        pf = self.account()
+        self.assertEqual((pf["cash"], pf["positions"][0]["shares"], pf["positions"][0]["stop_loss"]),
+                         (37793.0, 44, 1403.1))
+        code, _, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                       "--now", "2026-12-01 09:48")
+        self.assertIn("not ready: DONE: placed", err)
+        # trader-risk sees today's entry: the same buy again is a duplicate, and its max loss is counted
+        res = check.check([order()], json.load(open(os.path.join("trader", "config.json"))),
+                          portfolio=self.account(), state=json.load(open(os.path.join("trader", "state", "broker.json"))),
+                          now=check.parse_now("2026-12-01 09:50"), universe={"RELIANCE": None})
+        r = " | ".join(res["results"][0]["reasons"])
+        self.assertIn("duplicate: a buy RELIANCE was already placed today", r)
+        self.assertEqual(res["today"]["loss_at_risk"], 492.58)
 
-        code, text, _ = run(self.args("approve", "--index", "1", "--reply", "yes"))
-        self.assertEqual(code, 0)
-        self.assertIn("place_stock_order", text)
-        self.assertEqual(json.loads(text[text.index("{"):text.rindex("}") + 1]), TSLA_CALL)
-        code, _, err = run(self.args("approve", "--index", "1", "--reply", "yes"))
+    def test_fills_need_an_open_market_and_a_fresh_price(self):
+        self.risk()
+        code, _, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                       "--now", "2026-12-01 09:05")
+        self.assertIn("not filled: the NSE is not in its normal market", err)
+        code, _, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--now", "2026-12-01 09:47")
+        self.assertIn("no trader/prices.json", err)
+        with open(os.path.join("trader", "prices.json"), "w") as fh:
+            json.dump({"prices": {"RELIANCE": 1413.1}, "detail": {"RELIANCE": {"time": "2026-12-01T04:10:00Z"}}}, fh)
+        code, _, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--now", "2026-12-01 09:47")
+        self.assertIn("the RELIANCE price is 7 minutes old", err)
+        code, text, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--now", "2026-12-01 09:43")
+        self.assertEqual(code, 0, err)
+        self.assertIn("(last 1413.10, 3.0 min old)", text)
+
+    def test_limit_orders_fill_at_the_limit_or_are_cancelled(self):
+        self.write_orders([order(type="limit", price=1412.0)])
+        self.risk()
+        code, text, _ = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                        "--now", "2026-12-01 09:47")
         self.assertEqual(code, 1)
-        self.assertIn("APPROVED", err)
+        self.assertIn("the limit 1412.00 was not reached (last 1413.10): cancelled", text)
+        # a higher limit is a bigger risk a share (10.90): 35 shares keep it inside the Rs 500 limit
+        self.write_orders([order(type="limit", price=1414.0, qty=35, target=1425.0,
+                                 plan={"entry": 1414.0, "stop": 1403.1, "target": 1425.0, "tick": 0.1})])
+        self.assertEqual(self.risk(), 0)
+        code, text, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                          "--now", "2026-12-01 09:47")
+        self.assertEqual(code, 0, err)
+        self.assertIn("BUY 35 RELIANCE at 1414.00", text)
 
-        code, text, _ = run(self.args("result", "--index", "1", "--status", "placed", "--broker-id", "abc123",
-                                      "--filled-qty", "8", "--filled-price", "364.20", "--portfolio", self.pf,
-                                      now="2026-10-19 10:16"))
-        self.assertEqual(code, 0)
-        st = self.state_doc()
-        self.assertEqual([r["status"] for r in st["orders"]], ["approved", "placed", "filled"])
-        appr, plc = st["orders"][0], st["orders"][1]
-        self.assertEqual((appr["reply"], appr["kind"], appr["max_loss"], appr["date"]), ("yes", "entry", 46.88, TODAY))
-        self.assertEqual(appr["at"], "2026-10-19T10:15:00-04:00")
-        self.assertEqual((plc["broker_order_id"], plc["max_loss"], plc["kind"]), ("abc123", 46.88, "entry"))
-        with open(self.pf) as fh:
-            pf = json.load(fh)
-        self.assertEqual(pf["cash"], 2086.4)
-        self.assertEqual(pf["positions"][0]["shares"], 8)
-
-        code, text, _ = run(self.args("show", "--index", "1"))
-        self.assertIn("DONE: placed", text)
-        code, text, _ = run(["log", "--state", self.state, "--now", NOW])
-        self.assertIn("1 placed today", text)
-        self.assertIn("max loss $46.88", text)
-
-        # trader-risk now counts it: a second TSLA buy today is a duplicate, and $46.88 is used
-        res = check.check([tsla()], {"budget": 5000}, state=st, now=check.parse_now("2026-10-19 10:30"))
-        self.assertIn("already placed today", " ".join(res["results"][0]["reasons"]))
-        self.assertEqual((res["today"]["entries_placed"], res["today"]["loss_at_risk"]), (1, 46.88))
-
-    def test_flatten_by_the_close(self):
-        self.run_risk()
-        run(self.args("approve", "--index", "1", "--reply", "yes"))
-        run(self.args("result", "--index", "1", "--status", "placed", "--broker-id", "abc",
-                      "--filled-qty", "8", "--filled-price", "364.20", "--portfolio", self.pf))
-        late = "2026-10-19 15:55"
-        code, text, _ = run(["flatten", "--symbol", "TSLA", "--orders", self.orders, "--portfolio", self.pf,
-                             "--plan", PLAN_PATH, "--config", self.cfg, "--now", late])
-        self.assertEqual(code, 0)
-        self.assertIn("SELL 8 shares of TSLA, market order, good for today (flat by 15:55 New York)", text)
-        self.assertIn("replaced 1 earlier proposal", text)
-        self.assertIn("cancel_order_by_id", text)
-        with open(self.orders) as fh:
-            doc = json.load(fh)
-        self.assertEqual(ticket.tool_input(doc["orders"][0]),
-                         {"symbol": "TSLA", "side": "sell", "qty": "8", "type": "market", "time_in_force": "day"})
-        self.assertEqual(self.run_risk(now=late), 0)       # after the 15:30 entry cutoff: an exit still passes
-        with open(self.risk) as fh:
-            self.assertEqual(json.load(fh)["results"][0]["kind"], "exit")
-        code, text, _ = run(self.args("show", now=late))
-        self.assertEqual(code, 0)
-        self.assertIn("READY", text)
-        self.assertEqual(run(self.args("approve", "--index", "1", "--reply", "yes sell 8 TSLA", now=late))[0], 0)
-        code, _, _ = run(self.args("result", "--index", "1", "--status", "placed", "--filled-qty", "8",
-                                   "--filled-price", "366.10", "--portfolio", self.pf, now="2026-10-19 15:56"))
-        self.assertEqual(code, 0)
-        with open(self.pf) as fh:
-            pf = json.load(fh)
-        self.assertEqual((pf["cash"], pf["positions"]), (5015.2, []))
-        self.assertEqual(check.day_trades(self.state_doc(), TODAY), (1, ["2026-10-19 TSLA"]))
-        code, _, err = run(["flatten", "--symbol", "TSLA", "--orders", self.orders, "--portfolio", self.pf,
-                            "--now", late])
+    def test_exits_stop_target_flat_by_and_after_the_close(self):
+        for price, now, want in (("1401.00", "2026-12-01 10:30", "SELL 44 at 1400.90 (stop-loss 1403.10"),
+                                 ("1423.40", "2026-12-01 11:05", "SELL 44 at 1422.50 (target 1422.50"),
+                                 ("1416.00", "2026-12-01 15:10", "SELL 44 at 1415.90 (flat by 15:10 IST"),
+                                 ("1416.00", "2026-12-01 15:45", "square-off after the close")):
+            self.setUp_fresh()
+            self.buy()
+            code, text, _ = self.run_ticket("exits", "--price", "RELIANCE=" + price, "--now", now)
+            self.assertEqual(code, 0, now)
+            self.assertIn(want, text)
+            self.assertEqual(self.account()["positions"], [])
+        self.setUp_fresh()
+        self.buy()
+        code, text, _ = self.run_ticket("exits", "--price", "RELIANCE=1418.00", "--now", "2026-12-01 10:30")
         self.assertEqual(code, 1)
-        self.assertIn("nothing to flatten", err)
+        self.assertIn("between the stop 1403.10 and the target 1422.50", text)
+        code, text, _ = self.run_ticket("exits", "--price", "RELIANCE=1418.00", "--now", "2026-12-02 09:20")
+        self.assertIn("square-off: opened on 2026-12-01 and still open", text)
 
-    def test_flatten_with_the_broker_qty(self):
-        code, text, _ = run(["flatten", "--symbol", "tsla", "--qty", "8", "--orders", self.orders,
-                             "--portfolio", self.none, "--plan", self.none, "--config", self.cfg, "--now", NOW])
+    def setUp_fresh(self):
+        for f in ("portfolio.json", os.path.join("state", "broker.json"), os.path.join("state", "risk.json")):
+            p = os.path.join("trader", f)
+            if os.path.exists(p):
+                os.remove(p)
+        self.write_orders([order()])
+
+    def test_the_target_trade_nets_out_after_charges(self):
+        self.buy()
+        self.run_ticket("exits", "--price", "RELIANCE=1423.40", "--now", "2026-12-01 11:05")
+        pf = self.account()
+        c = pf["closed"][0]
+        self.assertEqual((c["buy"], c["sell"], c["charges"], c["net"]), (1413.2, 1422.5, 66.35, 342.85))
+        self.assertEqual(pf["cash"], 100342.85)
+        code, text, _ = self.run_ticket("account", "--now", "2026-12-01 11:06")
+        self.assertIn("today       1 closed trade, net Rs 342.85 after Rs 66.35 in charges", text)
+
+    def test_flatten_goes_through_risk_and_a_yes(self):
+        self.buy()
+        code, text, _ = self.run_ticket("flatten", "--symbol", "reliance", "--now", "2026-12-01 14:00")
         self.assertEqual(code, 0)
-        self.assertNotIn("Check it against get_open_position", text)
-        self.assertEqual(run(["flatten", "--symbol", "TSLA", "--qty", "0", "--orders", self.orders])[0], 1)
+        with open(os.path.join("trader", "orders.json")) as fh:
+            sell = json.load(fh)["orders"][0]
+        self.assertEqual((sell["side"], sell["qty"], sell["type"]), ("sell", 44, "market"))
+        self.assertEqual(self.risk("2026-12-01 15:00"), 0)         # an exit: after the 14:45 cutoff, still passes
+        code, text, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1416.00",
+                                          "--now", "2026-12-01 15:01")
+        self.assertEqual(code, 0, err)
+        self.assertIn("SELL 44 RELIANCE at 1415.90", text)
+        code, _, err = self.run_ticket("flatten", "--symbol", "RELIANCE")
+        self.assertIn("holds no RELIANCE", err)
+        code, text, _ = self.run_ticket("log", "--now", "2026-12-01 15:05")
+        self.assertIn("2 placed on paper today", text)
 
-    def test_an_edited_order_is_not_ready(self):
-        self.run_risk()
-        with open(self.orders) as fh:
-            doc = json.load(fh)
-        doc["orders"][0]["qty"] = "9"
-        with open(self.orders, "w") as fh:
-            json.dump(doc, fh)
-        code, text, _ = run(self.args("show", "--index", "1"))
-        self.assertEqual(code, 1)
-        self.assertIn("was not in the last risk check", text)
-
-    def test_yesterdays_check_does_not_count(self):
-        self.run_risk(now="2026-10-16 10:15")
-        code, text, _ = run(self.args("show", "--index", "1"))
-        self.assertIn("not today", text)
-
-    def test_blocked_orders_are_never_ready(self):
-        self.assertEqual(self.run_risk(now="2026-10-19 09:40"), 1)
-        code, text, _ = run(self.args("show", "--index", "1", now="2026-10-19 09:40"))
-        self.assertIn("BLOCKED by trader-risk: window: no new entries before 09:45", text)
-        code, _, _ = run(self.args("approve", "--index", "1", "--reply", "yes", now="2026-10-19 09:40"))
-        self.assertEqual(code, 1)
-
-    def test_result_needs_an_approval_and_decline_is_logged(self):
-        self.run_risk()
-        code, _, err = run(self.args("result", "--index", "1", "--status", "placed"))
-        self.assertEqual(code, 1)
-        self.assertIn("no yes recorded", err)
-        code, text, _ = run(self.args("decline", "--index", "1", "--reply", "no thanks"))
-        self.assertEqual(code, 0)
-        code, text, _ = run(self.args("show", "--index", "1"))
-        self.assertIn("DONE: declined", text)
-
-    def test_ibkr_tickets_send_the_final_yes_to_ibkr(self):
-        with open(self.cfg) as fh:
+    def test_paper_only_and_cash(self):
+        with open(os.path.join("trader", "config.json")) as fh:
             c = json.load(fh)
-        c["broker"] = "ibkr"
-        with open(self.cfg, "w") as fh:
+        c["paper"] = False
+        with open(os.path.join("trader", "config.json"), "w") as fh:
             json.dump(c, fh)
-        self.run_risk()
-        code, text, _ = run(self.args("show", "--index", "1"))
-        self.assertIn("Interactive Brokers", text)
-        self.assertIn("after you approve it there", text)
-        self.assertNotIn("place_stock_order", text)
+        code, _, err = self.run_ticket("show")
+        self.assertIn("paper only", err)
+        c["paper"] = True
+        c["budget"] = 50000
+        with open(os.path.join("trader", "config.json"), "w") as fh:
+            json.dump(c, fh)
+        with open(os.path.join("trader", "state", "risk.json") if os.path.isdir(os.path.join("trader", "state"))
+                  else os.devnull, "w"):
+            pass
+        res = check.check([order()], dict(c, budget=100000), now=check.parse_now("2026-12-01 09:46"),
+                          universe={"RELIANCE": None})
+        os.makedirs(os.path.join("trader", "state"), exist_ok=True)
+        with open(os.path.join("trader", "state", "risk.json"), "w") as fh:
+            json.dump(res, fh)
+        code, _, err = self.run_ticket("approve", "--index", "1", "--reply", "yes", "--price", "1413.10",
+                                       "--now", "2026-12-01 09:47")
+        self.assertIn("the paper account has Rs 50,000.00 cash, short of Rs 62,180.80", err)
 
-    def test_fill_sell_relieves_the_oldest_lot(self):
-        pf = {"cash": 0, "positions": [{"ticker": "KO", "shares": 3, "lots": [
-            {"id": "KO-1", "date": "2025-01-02", "shares": 2, "cost": 120.0},
-            {"id": "KO-2", "date": "2026-01-02", "shares": 1, "cost": 70.0}]}]}
-        with open(self.pf, "w") as fh:
-            json.dump(pf, fh)
-        code, text, _ = run(["fill", "--symbol", "KO", "--side", "sell", "--qty", "2.5", "--price", "90",
-                             "--date", TODAY, "--portfolio", self.pf, "--config", self.cfg, "--state", self.state])
-        self.assertEqual(code, 0)
-        with open(self.pf) as fh:
-            pf = json.load(fh)
-        self.assertEqual(pf["cash"], 225.0)
-        lots = pf["positions"][0]["lots"]
-        self.assertEqual([l["id"] for l in lots], ["KO-2"])
-        self.assertEqual(lots[0]["shares"], 0.5)
-        self.assertEqual(lots[0]["cost"], 35.0)
-        self.assertEqual(self.state_doc()["orders"][-1]["status"], "filled")
-        code, _, err = run(["fill", "--symbol", "KO", "--side", "sell", "--qty", "5", "--price", "90",
-                            "--portfolio", self.pf, "--config", self.cfg, "--state", self.state])
-        self.assertEqual(code, 1)
-        self.assertNotIn("Traceback", err)
+
+class SkillDoc(unittest.TestCase):
+    def test_skill_md(self):
+        with open(os.path.join(ROOT, "trader-broker", "SKILL.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertTrue(text.startswith("---\nname: trader-broker\n"))
+        low = " ".join(text.lower().split())
+        for must in ("paper", "nse", "explicit yes", "charges", "slippage", "exits", "flat by", "15:10",
+                     "not financial advice"):
+            self.assertIn(must, low)
+        for never in ("alpaca", "place_stock_order", "tsla", "new york", "interactive brokers"):
+            self.assertNotIn(never, low)
+        self.assertNotRegex(text, r"\$\d", "dollar prices left in the doc")
 
 
 if __name__ == "__main__":

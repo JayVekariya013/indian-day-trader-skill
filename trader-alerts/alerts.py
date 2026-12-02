@@ -553,10 +553,10 @@ def cmd_check(a):
         for e in errors:
             print("error: " + e)
         if rings:
-            print("An alert is information, not an order. If your stop-loss and target orders sit at the "
-                  "broker, check your open positions and record any fill (ticket.py fill). To close a "
-                  "position yourself: ticket.py flatten, then trader-risk and your yes. Brokers square off "
-                  "intraday (MIS) positions on their own near the close: do not count on that as your exit.")
+            print("An alert is information, not an order. The paper broker closes a position at its "
+                  "stop-loss, target or flat-by time when you run ticket.py exits (this check just wrote the "
+                  "prices it needs). To close a position yourself: ticket.py flatten, then trader-risk and "
+                  "your yes.")
     return 0 if rings else 1
 
 

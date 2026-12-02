@@ -16,6 +16,8 @@ skills are still US-only until M2-M7, so the pipeline past trader-exit
 
 **M3 done (budget + risk):** config in rupees (`*_inr` keys; old `_usd` keys are refused with the new names); round-trip charges (brokerage, STT, NSE transaction, SEBI, IPFT, stamp duty, GST) in the shared `market_in.charges()`, defaults from zerodha.com/charges read 2026-12-02 and overridable per broker; the max loss per trade includes charges; reward:risk is checked before charges and shown after; a neutral NSE order shape (`symbol, exchange, side, qty, product, type, price, trigger_price, validity, stop_loss, target`) replaces Alpaca's; risk adds tick, NSE-list (BE/BZ/GSM), product, circuit, pre-open and IST window checks and drops the US pattern-day-trader rule; no leverage. Weights mode (the v1 long-term split) was removed. trader-broker still speaks Alpaca's format until M4, so its end-to-end tests are skipped until then.
 
+**M4 done (paper broker):** trader-broker's `ticket.py` is now a local paper broker: `approve` takes the user's explicit yes for one order that trader-risk passed today and fills it in `trader/portfolio.json` at the latest delayed price (no older than 5 minutes, or `--price`) with one tick of slippage and every NSE charge; limit orders fill at the limit or are cancelled; `exits` closes a position at its stop-loss, its target or the 15:10 flat-by; `flatten` goes through risk and a yes; `account` and `log` show the paper account. Alpaca, its desktop config and the third ("Allow once") gate are gone: there is no live order path. The Safety block in every ported skill now says paper only and cites SEBI's FY 2022-23 intraday study (7 in 10 individual intraday traders made net losses). The whole flow (scan, entry, exit, time machine, budget, risk, yes, fill, exits) runs end to end on NSE data.
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -247,7 +249,7 @@ fallback for dual-listed stocks.
 | M1 | `market_in.py` + entry, exit, timemachine, alerts (**done**, live Yahoo check pending) | Plan and simulate an NSE trade end to end |
 | M2 | scanner (NSE universe, bhavcopy, ORB, GSM/circuit filters) (**done**; ASM list pending) | Find NSE setups |
 | M3 | budget + risk in rupees with charges, tick and band checks (**done**) | Correct sizing and limits |
-| M4 | local paper broker + neutral order shape | Full pipeline on paper |
+| M4 | local paper broker + neutral order shape (**done**) | Full pipeline on paper |
 | M5 | news (NSE/BSE announcements) | Pre-trade checks |
 | M6 | ~~real broker adapter~~ dropped by D3 (paper only) | - |
 | M7 | insider tracker, then analyst | Extras |
