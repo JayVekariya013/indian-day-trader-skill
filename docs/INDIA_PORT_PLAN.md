@@ -53,16 +53,17 @@ the yes-word parser and the three-gate approval design.
 
 ---
 
-## 2. Decisions to make before coding
+## 2. Decisions (made 2026-12-02)
 
-| # | Decision | Recommended default |
+| # | Decision | Chosen |
 | --- | --- | --- |
-| D1 | Fork India-only, or add a `"market": "IN"` switch and keep US? | **India-only fork** on a new branch. You only trade India; a dual-market switch doubles the testing. |
-| D2 | Exchanges | **NSE first** (Yahoo `.NS`); BSE (`.BO`) as an optional second universe later. |
-| D3 | Broker | Pick one: Zerodha Kite, Upstox, Angel One SmartAPI, Dhan, or **local paper only** to start. |
-| D4 | Product type | **MIS (intraday)** for day trades, with the leverage switched off (`allow_margin: false`), so position size is cash-only. |
-| D5 | Long only? | Keep **long only** for v1 (as today). Intraday shorting is legal in India in MIS, but adds risk code. |
-| D6 | Replace the Pelosi tracker with | **trader-insider**: SEBI insider-trading (PIT) disclosures, bulk and block deals, promoter pledges. Indian MPs file no equivalent trade reports. |
+| D1 | India-only fork, or a US/IN switch? | **India-only.** |
+| D2 | Exchanges | **NSE first** (Yahoo `.NS`); BSE (`.BO`) only as a quote fallback for now. |
+| D3 | Broker | **Local paper trading only.** No broker connection; M6 (live broker) is dropped for now. |
+| D4 | Product | **Cash-equity intraday (MIS-style, no leverage) first. F&O later** as its own milestone (M9). |
+| D5 | Long only? | **Long only.** For F&O (M9) this still has to be pinned down: buying options only, long futures, or both. |
+| D6 | Replace the Pelosi tracker with | **trader-insider:** SEBI insider-trading (PIT) disclosures, bulk and block deals, promoter pledges. |
+| D7 | Price data | **Yahoo only.** The company network blocks yahoo.com (TLS cut by server name), so the tools only fetch data from a network that allows it, e.g. home. Offline files (`--offline`) still work anywhere. |
 
 ---
 
@@ -238,15 +239,16 @@ fallback for dual-listed stocks.
 
 | Milestone | Scope | Result |
 | --- | --- | --- |
-| M0 | Branch, decisions D1-D6, verify every **[verify]** item, record fixtures | Facts and test data in hand |
-| M1 | `market_in.py` + entry, exit, timemachine, alerts | Plan and simulate an NSE trade end to end |
+| M0 | Branch, decisions D1-D7 (done), verify every **[verify]** item | Facts in hand |
+| M1 | `market_in.py` + entry, exit, timemachine, alerts (**done**, live Yahoo check pending) | Plan and simulate an NSE trade end to end |
 | M2 | scanner (NSE universe, bhavcopy, ORB, ASM/circuit filters) | Find NSE setups |
 | M3 | budget + risk in rupees with charges, tick and band checks | Correct sizing and limits |
 | M4 | local paper broker + neutral order shape | Full pipeline on paper |
 | M5 | news (NSE/BSE announcements) | Pre-trade checks |
-| M6 | real broker adapter for your chosen broker (D3) | Live trading, still three gates |
+| M6 | ~~real broker adapter~~ dropped by D3 (paper only) | - |
 | M7 | insider tracker, then analyst | Extras |
 | M8 | README, SKILL.md texts, plugin manifest, safety wording | Release |
+| M9 | F&O: lot sizes, expiries, option premiums, margin, the F&O ban list; long only per D5 | F&O on paper |
 
 M1-M4 is the usable core: everything needed to paper-trade NSE intraday.
 
