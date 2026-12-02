@@ -71,7 +71,7 @@ or in the `SEC_USER_AGENT` environment variable.
 | `/trader-broker` | Order Executor | Sends approved orders to your broker, paper trading by default, never without your yes. |
 | `/trader-alerts` | Price Alerts | Rings when a price, a stop or the opening bell hits. |
 | `/trader-analyst` | Earnings Analyst | Reads earnings reports and sums up what changed. |
-| `/trader-pelosi` | Pelosi Tracker | Reads Congress's stock-trade disclosures the minute they are filed. |
+| `/trader-insider` | Insider Tracker | Bulk and block deals, promoter pledges and SEBI insider-trading disclosures from NSE's files. |
 
 ## How to use it
 
@@ -81,7 +81,7 @@ what the last one wrote:
 ```
 scanner -> news -> entry -> exit -> timemachine -> budget -> risk -> broker   (one trade)
 alerts: stop, target, flat by the close                                       (while it is open)
-news / analyst / pelosi                                                        (on a schedule)
+news / analyst / insider                                                       (on a schedule)
 ```
 
 An example, the trade in the reel: Tesla, Monday October 19 2026, real data.
@@ -140,7 +140,7 @@ python3 trader-broker/ticket.py show                                   # the tic
 python3 trader-alerts/alerts.py add --from-plan                        # stop, target, flat by close
 python3 trader-alerts/alerts.py check                                  # rings what hit, once
 python3 trader-analyst/facts.py TSLA                                   # quarters, growth, EPS
-python3 trader-pelosi/ptr.py index --member pelosi                     # her PTRs this year
+python3 trader-insider/insider.py new                                 # deals, pledges, insider filings
 ```
 
 ```bash
@@ -189,9 +189,10 @@ on June 4, 2026 (Regulatory Notice 26-10), and brokers may phase the change
 in until October 20, 2027, so yours may still apply the old rule. If it does,
 set `"pdt_guard": true` and `/trader-risk` counts your day trades.
 
-**Congress's trades are public, not inside information.** Members must disclose
-trades over $1,000 within 45 days (the STOCK Act). The Pelosi skill reads those
-public filings the minute they post.
+**Deals, pledges and insider filings are public, not inside information.** NSE
+publishes bulk and block deals after each session, shareholding patterns after
+each quarter and insider-trading disclosures within days. The insider skill
+reads those files quickly; it is not early.
 
 **Taxes.** Day-trading gains are short-term gains, and frequent trading makes
 wash sales likely. Nothing here is tax advice.
@@ -209,7 +210,7 @@ trader-budget/      SKILL.md, size.py, config.example.json, targets.example.json
 trader-broker/      SKILL.md, ticket.py, claude_desktop_config.example.json
 trader-alerts/      SKILL.md, alerts.py, alerts.example.json
 trader-analyst/     SKILL.md, facts.py, metrics.example.json
-trader-pelosi/      SKILL.md, ptr.py
+trader-insider/     SKILL.md, insider.py
 tests/              unittest suite + offline fixtures
 ```
 
