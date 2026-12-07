@@ -74,6 +74,7 @@ EPOCH = datetime.datetime(1970, 1, 1)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_in as mkt  # noqa: E402  the NSE clock, calendar, ticks and symbols (shared by every skill)
+import feed  # noqa: E402  stored bars and quotes from a data connector (Groww)
 
 CALENDAR_YEARS = mkt.CALENDAR_YEARS
 OPEN = mkt.OPEN      # 09:15 IST
@@ -292,8 +293,9 @@ def offline_file(path, sym):
     return path
 
 
-def get_chart(sym, interval, day=None, offline=None, today=None):
-    """Bars for one ticker, from Yahoo (range=1d for today) or a saved file."""
+def get_chart(sym, interval, day=None, offline=None, today=None, now=None):
+    """Bars for one ticker: a saved file; else stored connector bars when they hold every finished bar
+    (5-minute only); else Yahoo (range=1d for today)."""
     sym = mkt.plain_symbol(sym)
     if offline:
         f = offline_file(offline, sym)
@@ -302,8 +304,21 @@ def get_chart(sym, interval, day=None, offline=None, today=None):
         except (OSError, ValueError) as e:
             raise EntryError("could not read %s: %s" % (f, e))
     else:
-        today = today or to_local(utc_now()).date()
-        text = yahoo_get(chart_path(sym, chart_range(day or today, today, interval), interval))
+        now = now or utc_now()
+        today = today or to_local(now).date()
+        text = why = None
+        if interval == "5m":
+            try:
+                text, why = feed.stored(sym, day or today, feed.need_live(day or today, now))
+            except feed.FeedError as e:
+                raise EntryError(str(e))
+        if text is None:
+            try:
+                text = yahoo_get(chart_path(sym, chart_range(day or today, today, interval), interval))
+            except EntryError as e:
+                if why:
+                    raise EntryError("%s. Yahoo: %s" % (why, e))
+                raise
     ch = parse_chart(text, sym)
     if ch["yahoo_symbol"] != yahoo_symbol(sym):
         raise EntryError("the chart file holds %s, not %s" % (ch["yahoo_symbol"], yahoo_symbol(sym)))
@@ -366,7 +381,8 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
            "interval": interval, "or_minutes": or_minutes, "now": local.strftime("%Y-%m-%d %H:%M:%S"), "status": "waiting",
            "phase": "", "reason": "", "opening_range": None, "level": None, "trigger": None,
            "last": None, "forming": None, "min_volume_x": min_volume_x,
-           "prev_close": chart.get("prev_close"), "calendar_known": mkt.calendar_known(day), "_bars": []}
+           "prev_close": chart.get("prev_close"), "calendar_known": mkt.calendar_known(day), "_bars": [],
+           "source": (chart.get("meta") or {}).get("dataSource")}
     dt = chart.get("data_time")
     res["data_time"] = to_local(utc_of(dt)).strftime("%Y-%m-%d %H:%M:%S") if dt else None
     ok, why = trading_day(day)
@@ -432,7 +448,7 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
                 len(or_bars), n_or, short(or_end)))
             return res
         if not or_bars:
-            res.update(status="no-data", phase="open", reason="Yahoo sent no bars for the opening range")
+            res.update(status="no-data", phase="open", reason="the data has no bars for the opening range")
             return res
         lvl = max(b["h"] for b in or_bars)
     else:
@@ -469,7 +485,7 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
                                 % to_local(utc_of(dt)).strftime("%H:%M:%S"))
         return res
     if not bars:
-        res.update(status="no-data", phase="open", reason="Yahoo sent no bars for %s yet" % day.isoformat())
+        res.update(status="no-data", phase="open", reason="the data has no bars for %s yet" % day.isoformat())
         return res
     what = "close above the range high Rs %.2f" % lvl if setup == "orb" else "close above Rs %.2f" % lvl
     if local >= cutoff and not (pending and pending["end"] <= cutoff):
@@ -507,7 +523,7 @@ def entry_doc(res, now_utc):
             "bar_index": t.get("bar_index"), "price": t.get("price"), "level": res.get("level"),
             "interval": res["interval"],
             "opening_range": {"high": orr["high"], "low": orr["low"], "minutes": orr["minutes"]} if orr else None,
-            "source": "yahoo", "checked_at": iso(now_utc), "reason": res.get("reason")}
+            "source": res.get("source") or "yahoo", "checked_at": iso(now_utc), "reason": res.get("reason")}
 
 
 def write_json(path, doc):
@@ -536,9 +552,11 @@ def describe(res):
     """Plain lines for a person."""
     when = datetime.datetime.strptime(res["now"], "%Y-%m-%d %H:%M:%S")
     bars = "5-minute" if res["interval"] == "5m" else "1-minute"
-    head = "%s  %s %s IST  %s on %s bars (Yahoo, free, can lag)" % (
-        res["symbol"], when.strftime("%a %Y-%m-%d"), when.strftime("%H:%M"), setup_name(res), bars)
-    if res.get("data_time") and res["data_time"] <= res["now"] and res["data_time"][:10] == res["date"]:
+    stored = res.get("source") == feed.SOURCE
+    head = "%s  %s %s IST  %s on %s bars (%s)" % (
+        res["symbol"], when.strftime("%a %Y-%m-%d"), when.strftime("%H:%M"), setup_name(res), bars,
+        feed.label(res.get("source"), res["data_time"][11:16] if stored and res.get("data_time") else None))
+    if not stored and res.get("data_time") and res["data_time"] <= res["now"] and res["data_time"][:10] == res["date"]:
         head += ", data to %s" % res["data_time"][11:]
     out = [head]
     orr = res.get("opening_range")
@@ -743,7 +761,7 @@ def _load(a, sym, now):
         ch = get_chart(sym, a.interval, offline=a.offline)
         return ch, (utc_of(ch["data_time"]) if ch.get("data_time") else utc_now())
     now = now or utc_now()
-    return get_chart(sym, a.interval, to_local(now).date(), a.offline, real_today), now
+    return get_chart(sym, a.interval, to_local(now).date(), a.offline, real_today, now), now
 
 
 def cmd_check(a):
@@ -781,7 +799,7 @@ def cmd_watch(a):
     real_today = to_local(utc_now()).date()
 
     def provider(now):
-        return get_chart(sym, a.interval, to_local(now).date(), a.offline, real_today)
+        return get_chart(sym, a.interval, to_local(now).date(), a.offline, real_today, now)
 
     until = None
     if a.until:
@@ -849,7 +867,10 @@ def cmd_watchlist(a):
                 ("%+.2f%%" % last["vs_level_pct"]) if last.get("vs_level_pct") is not None else "-"))
         n = sum(1 for _, r, _ in rows if r and r["status"] == "triggered")
         print("%d of %d triggered. Pick one, then: entry.py check <TICKER> --write, and /trader-exit." % (n, len(rows)))
-        print("Free Yahoo bars, unofficial and can lag. Nothing was placed.")
+        if any(r and r.get("source") == feed.SOURCE for _, r, _ in rows):
+            print("Bars from the Groww connector where imported, else free Yahoo (can lag). Nothing was placed.")
+        else:
+            print("Free Yahoo bars, unofficial and can lag. Nothing was placed.")
     return 0 if any(r and r["status"] == "triggered" for _, r, _ in rows) else 1
 
 

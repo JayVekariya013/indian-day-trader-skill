@@ -11,7 +11,15 @@ clock is worked out here and never from the computer's own time zone.
 NSE equity session (capital market segment):
   09:00-09:08  pre-open order entry, 09:08-09:15 matching (no continuous trading)
   09:15-15:30  normal market (the session every skill uses)
-  15:40-16:00  closing session (orders at the closing price only)
+  15:30-15:40  closing auction for stocks with F&O (from 7 December 2026)
+  15:50-16:00  post-close session (orders at the closing price only)
+
+From 3 August to 4 December 2026 the closing auction sat inside these hours:
+stocks with F&O stopped continuous trading at 15:15. Past 5-minute bars of that
+period stop being continuous there (trader-timemachine allows for it). These
+timings come from broker and news pages, not read from an NSE circular. Groww's
+bars of 7 December 2026 agree: 75 bars to 15:30, then one auction print for
+stocks with F&O.
 
 Holidays: NSE trading holidays for the equity segment, calendar year 2026, as
 listed from NSE's circular of 2025-12-12 (15 weekday holidays). NSE had not

@@ -26,6 +26,8 @@ skills are still US-only until M2-M7, so the pipeline past trader-exit
 
 **M8 done (release):** README rewritten for the Indian pack (install from JayVekariya013/indian-day-trader-skill, the eleven skills, a synthetic RELIANCE walk-through, NSE fine print: paper only, charges, MIS square-off, SEBI's intraday study, Indian tax treatment). Plugin `indian-day-trader-skill` 1.0.0 and its marketplace entry point at that repo; the LICENSE keeps Jake Schincariol's MIT notice and adds the port's line; every User-Agent names this repo. The repo tests check all of it.
 
+**2026-12-07 (after the first live test):** added `feed.py` (Groww connector bars and quotes, finished bars only, previous-close check), source names in the reports, and a time-machine fix for the closing auction: from 3 August to 4 December 2026 stocks with F&O stopped continuous trading at 15:15, so a session now counts when it has every bar up to the replay's end (the plan's flat-by by default).
+
 Checked in M1: the 2026 holiday list (15 weekday holidays, from a broker's
 copy of NSE's 2025-12-12 circular; no 2027 list published yet) and the tick
 bands (from broker summaries of NSE's March 2025 circular). Both are secondary
@@ -78,6 +80,7 @@ the yes-word parser and the three-gate approval design.
 | D5 | Long only? | **Long only.** For F&O (M9) this still has to be pinned down: buying options only, long futures, or both. |
 | D6 | Replace the Pelosi tracker with | **trader-insider:** SEBI insider-trading (PIT) disclosures, bulk and block deals, promoter pledges. |
 | D7 | Price data | **Yahoo only.** The company network blocks yahoo.com (TLS cut by server name), so the tools only fetch data from a network that allows it, e.g. home. Offline files (`--offline`) still work anywhere. |
+| D8 | Groww (2026-12-07) | **Add the Groww MCP connector as a data source** where available: `feed.py` imports its bars and quotes; Yahoo stays the fallback. Data only, never orders. The paid Groww Trade API is not used. |
 
 ---
 

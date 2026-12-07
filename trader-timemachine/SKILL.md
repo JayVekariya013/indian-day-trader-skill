@@ -5,7 +5,7 @@ description: >-
   a trade before you risk a rupee: 10,000 simulated sessions plus every past
   time the setup fired. Takes the plan from trader-exit (entry, stop, target),
   rebuilds the rest of the day 10,000 times from the stock's own 5-minute bars
-  over the last 60 days (full NSE sessions, 9:15 to 15:30 IST), and re-runs
+  over the last 60 days (NSE sessions from 9:15 IST), and re-runs
   the same rule on every past session. Prints the odds of target first, stop
   first, or neither by the close (or your 15:10 flat-by), where the price sits
   then, the average R, the history, and one honest verdict, then hands off to
@@ -32,7 +32,7 @@ good-looking replay does not change that.
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run                    # trader/plan.json, 10,000 replays, seed 19
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --write            # also save trader/timemachine.json
-python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --until 15:10      # end each replay at your flat-by time
+python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --until 14:30      # end each replay earlier than your flat-by
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --json
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --symbol RELIANCE --date 2026-12-01 \
     --entry 1412.80 --stop 1403.10 --target 1422.50 --entry-time "9:45 AM"
@@ -44,6 +44,28 @@ bars), `--offline FILE` (a saved Yahoo chart JSON, `.json` or `.json.gz`, or a
 folder holding `<SYMBOL>-60d5m.json`), `--now "2026-12-01 10:06"` (India
 time) to pin the clock.
 
+## Data from the Groww connector (when it is there)
+
+The Python tools cannot call a connector; Claude can. When the Groww connector is
+available, bring its data in with `feed.py` (in this folder), then run the tool as
+usual. A stored series or quote is used when it is new enough; otherwise the tool
+asks Yahoo, and says so if neither works. Every report names its source.
+
+1. Get the quote first (`get_ltp` for the NSE symbol): it names the stock and
+   gives the previous close.
+2. Call `fetch_historical_candle_data` with the company name, segment `CASH`,
+   `interval_in_minutes` 5, and `start_date` 89 days back to today (the connector keeps about two months
+   of 5-minute bars). An answer that large is saved to a file by
+   the app: pass that file on as it is. Never retype candles by hand when you can
+   ask for more days instead.
+3. `python3 "${CLAUDE_SKILL_DIR}/feed.py" groww <that file> --symbol SYMBOL --prev-close P`
+   (it refuses candles that do not match that previous close).
+4. `timemachine.py run --write`. The series must hold the plan's entry bar.
+
+Bars still forming when the answer was made are dropped, so a half bar can never
+trigger anything. Never use a connector to place, change or cancel an order: this
+pack trades on paper only.
+
 ## What it reads and writes
 
 | file | what |
@@ -54,17 +76,20 @@ time) to pin the clock.
 
 ## How it works
 
-1. **The pool.** It keeps only FULL sessions before the plan's date: all 75
-   five-minute bars, 9:15 to 15:30 IST. Short sessions, gaps, halts and today
-   are left out. Every bar becomes four ratios to the bar before it: open,
+1. **The pool.** It keeps the sessions before the plan's date that have EVERY
+   five-minute bar from 9:15 IST up to where the replay ends. Gaps, halts and
+   today are left out. From 3 August to 4 December 2026 stocks with F&O stopped
+   continuous trading at 15:15 for a closing auction (it moved after 15:30 on 7
+   December), so those days count only when the replay ends by 15:15, as the
+   default does. Every bar becomes four ratios to the bar before it: open,
    high, low and close over the previous close.
 2. **One replay.** Start at the entry price. For each bar left in the day,
    pick a past bar from the same time of day (plus or minus 2 bars) at
    random, and scale it to the current price. Bar by bar, it checks the stop
    first, then the target. A bar that touches both counts as the stop.
 3. **10,000 replays** give four odds. Target first. Stop first. Neither,
-   which means the trade was still open at `--until` (default 15:30, the NSE
-   close). Green, which means target first or above the entry at `--until`.
+   which means the trade was still open at `--until` (default: the plan's
+   flat-by time, else 15:10). Green, which means target first or above the entry at `--until`.
    R is +1 at a 1R target, -1 at the stop, and otherwise the distance from
    the entry at `--until` divided by the risk. A gap through the stop still
    counts as -1R here. A real fill can be worse, and a stock locked at its
@@ -100,8 +125,8 @@ bar is never used.
 
 1. Make sure `trader/plan.json` is today's plan from `/trader-exit`. If there
    is none, run that first, or pass the plan as flags.
-2. Run `timemachine.py run --write --until 15:10` (the plan's flat-by time),
-   so "neither" means still open at the time you would get out.
+2. Run `timemachine.py run --write`. The replay ends at the plan's flat-by
+   time, so "neither" means still open at the time you would get out.
 3. Tell the user, in this order: the four odds, the median and the 5 to 95
    range of the price at `--until`, the average R, the history line, then the
    verdict line and any line under it exactly as printed. Say the seed.
@@ -117,7 +142,7 @@ bar is never used.
 This run uses the made-up test data in `tests/nse_synth.py` (58 random-walk
 sessions, not the market), so its odds say nothing about any real stock. The
 plan: RELIANCE, Tue 2026-12-01, entry 1412.80 at 9:45 AM (bar 5), stop
-1403.10, target 1422.50 (1R), `--until 15:10`:
+1403.10, target 1422.50 (1R), flat by 15:10:
 
 ```
 10,000 replays of the rest of the session, 9:45 AM to 3:10 PM (65 five-minute bars), seed 19.

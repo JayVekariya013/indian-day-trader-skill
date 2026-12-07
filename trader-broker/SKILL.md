@@ -75,6 +75,22 @@ Paper fills are kinder than real ones: no queue, no partial fills, and a
 delayed price that may already be stale. Say so when the user reads the
 result.
 
+## Data from the Groww connector (when it is there)
+
+The Python tools cannot call a connector; Claude can. When the Groww connector is
+available, bring its data in with `feed.py` (in this folder), then run the tool as
+usual. A stored series or quote is used when it is new enough; otherwise the tool
+asks Yahoo, and says so if neither works. Every report names its source.
+
+Before a fill or an exit check, store a current price: `get_ltp` for the symbol,
+then `python3 "${CLAUDE_SKILL_DIR}/feed.py" quote SYMBOL PRICE --at "<result_timestamp>"`.
+`ticket.py approve` and `exits` accept it for 5 minutes. This never replaces the
+user's yes.
+
+Bars still forming when the answer was made are dropped, so a half bar can never
+trigger anything. Never use a connector to place, change or cancel an order: this
+pack trades on paper only.
+
 ## Steps: the entry
 
 1. `ticket.py show`. Only READY tickets go to the user. A ticket that is NOT

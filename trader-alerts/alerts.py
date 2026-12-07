@@ -66,6 +66,7 @@ FLAT_BY = "15:10"   # out before the brokers' intraday (MIS) square-off, which s
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_in as mkt  # noqa: E402  the NSE clock, calendar, ticks and symbols (shared by every skill)
+import feed  # noqa: E402  stored bars and quotes from a data connector (Groww)
 
 CALENDAR_YEARS = mkt.CALENDAR_YEARS
 OPEN = mkt.OPEN      # 09:15 IST
@@ -531,7 +532,23 @@ def cmd_check(a):
     status = market_status(now)
     watched = [r for r in rules if active(r, status["date"])]
     syms = _dedupe([mkt.plain_symbol(r.get("symbol", "")) for r in watched if r.get("type") not in NO_QUOTE])
-    quotes, errors = (get_quotes(syms, a.source, a.offline) if syms else ({}, []))
+    quotes, errors = {}, []
+    if not a.offline:                       # a fresh connector quote saves asking Yahoo
+        try:
+            for s in syms:
+                q = feed.fresh_quote(s, now, a.prices_out)
+                if q:
+                    quotes[s] = q
+        except feed.FeedError as e:
+            raise AlertError(str(e))
+    rest = [s for s in syms if s not in quotes]
+    if rest:
+        more, errors = get_quotes(rest, a.source, a.offline)
+        quotes.update(more)
+        missing = [s for s in rest if s not in more]
+        if missing and not a.offline:
+            errors.append("no quote for %s: import a fresh one from the Groww connector (feed.py quote)"
+                          % ", ".join(missing))
     state = _read(a.state, {})
     rings, state = evaluate(rules, quotes, status, state, now)
     if not a.no_write:
@@ -548,7 +565,8 @@ def cmd_check(a):
             print("ALERT " + r["message"])
         if not rings:
             print("Nothing hit. %d rule(s) watched today%s." % (
-                len(watched), (", " + ", ".join("%s Rs %.2f" % (s, quotes[s]["price"]) for s in syms if s in quotes))
+                len(watched), (", " + ", ".join("%s Rs %.2f%s" % (s, quotes[s]["price"], " (Groww)" if quotes[s].get("source")
+                                                       == feed.SOURCE else "") for s in syms if s in quotes))
                 if quotes else ""))
         for e in errors:
             print("error: " + e)

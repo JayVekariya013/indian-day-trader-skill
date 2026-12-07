@@ -26,6 +26,15 @@ class Copies(unittest.TestCase):
             self.assertTrue(filecmp.cmp(first, other, shallow=False), "%s/market_in.py differs" % s)
 
 
+class FeedCopies(unittest.TestCase):
+    def test_the_data_feed_is_the_same_everywhere(self):
+        users = ["trader-alerts", "trader-broker", "trader-entry", "trader-exit", "trader-timemachine"]
+        first = os.path.join(ROOT, users[0], "feed.py")
+        for s in users[1:]:
+            self.assertTrue(filecmp.cmp(first, os.path.join(ROOT, s, "feed.py"), shallow=False),
+                            "%s/feed.py differs" % s)
+
+
 class Clock(unittest.TestCase):
     def test_ist_is_utc_plus_0530_all_year(self):
         for day in (datetime.date(2026, 1, 15), datetime.date(2026, 7, 15)):

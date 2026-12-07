@@ -43,6 +43,21 @@ Other flags: `--flat-by 15:10`, `--tick 0.05`, `--json`, `--now "2026-12-01
 ahead, `--setup level`, `--offline FILE` (a saved Yahoo chart JSON for an ATR
 stop).
 
+## Data from the Groww connector (when it is there)
+
+The Python tools cannot call a connector; Claude can. When the Groww connector is
+available, bring its data in with `feed.py` (in this folder), then run the tool as
+usual. A stored series or quote is used when it is new enough; otherwise the tool
+asks Yahoo, and says so if neither works. Every report names its source.
+
+Only an `atr:K` stop needs bars. If they were already imported for
+`/trader-entry` and reach the entry bar, they are used; otherwise import them as
+trader-entry describes (`feed.py groww`).
+
+Bars still forming when the answer was made are dropped, so a half bar can never
+trigger anything. Never use a connector to place, change or cancel an order: this
+pack trades on paper only.
+
 ## What it reads and writes
 
 | file | what |

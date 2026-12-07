@@ -280,10 +280,12 @@ def status_of(order, risk, state, today):
 def latest_price(prices_doc, sym, now_utc, max_age_min):
     """(price, age in minutes) from trader/prices.json, or (None, why)."""
     if not isinstance(prices_doc, dict):
-        return None, "no trader/prices.json (trader-alerts: alerts.py quote %s --write)" % sym
+        return None, ("no trader/prices.json (trader-alerts: alerts.py quote %s --write, or feed.py quote from "
+                      "the Groww connector)" % sym)
     p = _f((prices_doc.get("prices") or {}).get(sym))
     if not p or p <= 0:
-        return None, "no %s price in trader/prices.json (alerts.py quote %s --write)" % (sym, sym)
+        return None, ("no %s price in trader/prices.json (alerts.py quote %s --write, or feed.py quote from the "
+                      "Groww connector)" % (sym, sym))
     det = (prices_doc.get("detail") or {}).get(sym) or {}
     t = parse_utc(det.get("time")) or parse_utc(det.get("fetched")) or parse_utc(prices_doc.get("as_of"))
     if t is None:

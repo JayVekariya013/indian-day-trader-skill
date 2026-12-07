@@ -70,6 +70,7 @@ NOTE = "A stop is a plan, not a guarantee: a gap or a fast market can fill past 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_in as mkt  # noqa: E402  the NSE clock, calendar, ticks and symbols (shared by every skill)
+import feed  # noqa: E402  stored bars and quotes from a data connector (Groww)
 
 CALENDAR_YEARS = mkt.CALENDAR_YEARS
 OPEN = mkt.OPEN      # 09:15 IST
@@ -371,7 +372,8 @@ def read_text(path):
         return fh.read()
 
 
-def load_chart(sym, interval, day, offline=None):
+def load_chart(sym, interval, day, offline=None, need_slot=None):
+    """Bars for an ATR stop: a saved file; else stored connector bars that reach the entry bar; else Yahoo."""
     ysym = mkt.yahoo_symbol(sym)
     if offline:
         path = offline
@@ -389,11 +391,27 @@ def load_chart(sym, interval, day, offline=None):
         except (OSError, ValueError) as e:
             raise PlanError("could not read %s: %s" % (path, e))
     else:
-        back = (to_local(utc_now()).date() - day).days
-        rng = "1d" if back <= 0 else "5d" if back <= 6 else "1mo" if back <= 28 else "60d"
-        if interval == "1m" and back > 6:
-            raise PlanError("Yahoo keeps 1-minute bars for about a week")
-        text = yahoo_get("/v8/finance/chart/%s?range=%s&interval=%s" % (mkt.yahoo_path(sym), rng, interval))
+        text = why = None
+        if interval == "5m":
+            need = None
+            if need_slot is not None:
+                need = mkt.ist_to_utc(datetime.datetime.combine(day, OPEN)
+                                      + datetime.timedelta(minutes=5 * (need_slot + 1)))
+            try:
+                text, why = feed.stored(sym, day, need)
+            except feed.FeedError as e:
+                raise PlanError(str(e))
+        if text is None:
+            back = (to_local(utc_now()).date() - day).days
+            rng = "1d" if back <= 0 else "5d" if back <= 6 else "1mo" if back <= 28 else "60d"
+            if interval == "1m" and back > 6:
+                raise PlanError("Yahoo keeps 1-minute bars for about a week")
+            try:
+                text = yahoo_get("/v8/finance/chart/%s?range=%s&interval=%s" % (mkt.yahoo_path(sym), rng, interval))
+            except PlanError as e:
+                if why:
+                    raise PlanError("%s. Yahoo: %s" % (why, e))
+                raise
     try:
         data = json.loads(text)
         res = data["chart"]["result"]
@@ -584,7 +602,7 @@ def build_plan(a, now_utc):
     entry_time = parse_clock(info["entry_time"], "the entry time") if info["entry_time"] else None
     atr = atr_n = None
     if stop_rule == "atr":
-        chart = load_chart(info["symbol"], info["interval"], day, a.offline)
+        chart = load_chart(info["symbol"], info["interval"], day, a.offline, info["entry_bar"])
         bars = session_bars(chart, day, info["interval"], info["entry_bar"], parse_now(a.now) if a.now else None)
         if len(bars) < 3:
             raise PlanError("an atr stop needs at least 3 closed %s bars of %s on %s by the entry; found %d"

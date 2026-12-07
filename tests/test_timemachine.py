@@ -87,12 +87,12 @@ class Run(unittest.TestCase):
     def setUpClass(cls):
         cls.doc = machine(replays=4000)
 
-    def test_odds_add_up_and_the_session_ends_at_1530(self):
+    def test_odds_add_up_and_the_replay_ends_at_the_flat_by(self):
         mc = self.doc["mc"]
         self.assertAlmostEqual(mc["p_target"] + mc["p_stop"] + mc["p_neither"], 1.0, places=3)
-        self.assertEqual((mc["until"], mc["bars_left"], mc["pool_sessions"]), ("15:30", 69, 58))
+        self.assertEqual((mc["until"], mc["bars_left"], mc["pool_sessions"]), ("15:10", 65, 58))
         self.assertEqual(mc["band_times"][0], "09:45")          # the fan starts at the entry
-        self.assertEqual(mc["band_times"][-1], "15:30")
+        self.assertEqual(mc["band_times"][-1], "15:10")
         self.assertTrue(self.doc["data"]["last_bar"].endswith("IST"))
 
     def test_same_seed_same_numbers(self):
@@ -115,7 +115,8 @@ class Run(unittest.TestCase):
     def test_report(self):
         text = "\n".join(tm.report(self.doc))
         self.assertIn("RELIANCE buy, Tuesday 2026-12-01: entry 1412.80 at 9:45 AM (bar 5)", text)
-        self.assertIn("9:45 AM to 3:30 PM (69 five-minute bars), seed 19", text)
+        self.assertIn("9:45 AM to 3:10 PM (65 five-minute bars), seed 19", text)
+        self.assertNotIn("Groww", text)
 
 
 class Limits(unittest.TestCase):
@@ -136,6 +137,46 @@ class Limits(unittest.TestCase):
         with self.assertRaises(tm.TMError) as cm:
             machine(plan(symbol="TCS"), replays=10)
         self.assertIn("the data is for RELIANCE.NS but the plan is for TCS", str(cm.exception))
+
+
+def auction_days(text):
+    """The same history shaped like a stock with F&O had it from 3 August to 4 December 2026: continuous
+    trading to 15:15, no 15:20 bar, one auction print at 15:25 (74 bars a day)."""
+    doc = json.loads(text)
+    r = doc["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    keep = []
+    for i, t in enumerate(r["timestamp"]):
+        local = mkt.to_ist(tm.utc_of(t))
+        if local.date() != syn.DAY and (local.hour, local.minute) == (15, 20):
+            continue
+        keep.append(i)
+    r["timestamp"] = [r["timestamp"][i] for i in keep]
+    for k in q:
+        q[k] = [q[k][i] for i in keep]
+    return json.dumps(doc)
+
+
+class ClosingAuction(unittest.TestCase):
+    def test_those_days_count_when_the_replay_ends_at_the_flat_by(self):
+        doc = machine(text=auction_days(TEXT), replays=500)
+        self.assertEqual((doc["mc"]["until"], doc["mc"]["pool_sessions"]), ("15:10", 58))
+        # the same pool as the full history up to 15:10, so the same numbers
+        self.assertEqual(doc["mc"]["p_target"], machine(replays=500)["mc"]["p_target"])
+
+    def test_a_replay_past_1515_refuses_and_says_why(self):
+        with self.assertRaises(tm.TMError) as cm:
+            machine(text=auction_days(TEXT), replays=10, until="15:30")
+        self.assertIn("only 0 full session(s)", str(cm.exception))
+        self.assertIn("stopped continuous trading at 15:15", str(cm.exception))
+
+    def test_the_whole_day_can_still_be_asked_for(self):
+        mc = machine(replays=500, until="15:30")["mc"]
+        self.assertEqual((mc["until"], mc["bars_left"], mc["pool_sessions"]), ("15:30", 69, 58))
+
+    def test_a_plan_without_a_flat_by_uses_1510(self):
+        self.assertEqual(machine(plan(flat_by=None), replays=100)["mc"]["until"], "15:10")
+        self.assertEqual(machine(plan(flat_by="14:57"), replays=100)["mc"]["until"], "14:55")
 
 
 class Cli(unittest.TestCase):

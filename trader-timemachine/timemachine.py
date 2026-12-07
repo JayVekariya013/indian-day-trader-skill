@@ -16,8 +16,11 @@ session in the data.
 
 How the replays work (the reel's sim.py, same algorithm, same random draws):
   1. Fetch 60 days of 5-minute bars (Yahoo v8 chart, range=60d interval=5m;
-     one request). Keep only FULL sessions before the plan's date: 75 bars,
-     9:15 to 15:30 India time (NSE). Short sessions, gaps and today are left out.
+     one request). Keep the sessions before the plan's date that have EVERY
+     five-minute bar from 9:15 up to where the replay ends (--until). Gaps,
+     halts and today are left out. (From 3 August to 4 December 2026 stocks
+     with F&O stopped continuous trading at 15:15 for a closing auction, so
+     their days of that period are complete only up to 15:15.)
   2. The pool: for every bar slot 1..74 of the day, each past session's bar as
      ratios to the previous bar's close: (open, high, low, close) / prev close.
   3. One replay starts at the entry price and walks the rest of the session.
@@ -26,8 +29,8 @@ How the replays work (the reel's sim.py, same algorithm, same random draws):
      the current price. The stop is checked before the target in every bar,
      so a bar that touches both counts as the stop (the conservative call).
   4. Outcomes: "target" or "stop" (whichever was touched first), or "neither"
-     when the trade is still open at --until (default 15:30, the NSE close,
-     or the close of a short session).
+     when the trade is still open at --until (default the plan's flat-by
+     time, else 15:10; at most the close).
      "green" = target first, or above the entry at --until (below for a sell).
      R = the target's R at the target, -1 at the stop, otherwise
      (price at --until - entry) / risk. A gap through the stop still counts
@@ -84,6 +87,7 @@ BACKOFF = 5.0        # seconds to wait once after a 429
 HOSTS = ("query2", "query1")
 INTERVAL = 300       # 5-minute bars, in seconds
 SESSION_BARS = 75    # 9:15 to 15:30 IST in 5-minute bars (NSE)
+DEFAULT_UNTIL = "15:10"   # the replay ends at the plan's flat-by time, else here
 MIN_SESSIONS = 20
 SAMPLE_PATHS = 160
 BAND_PATHS = 2000
@@ -96,6 +100,7 @@ EPOCH = datetime.datetime(1970, 1, 1)
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_in as mkt  # noqa: E402  the NSE clock, calendar, ticks and symbols (shared by every skill)
+import feed  # noqa: E402  stored bars and quotes from a data connector (Groww)
 
 CALENDAR_YEARS = mkt.CALENDAR_YEARS
 OPEN = mkt.OPEN      # 09:15 IST
@@ -221,6 +226,7 @@ def read_offline(path, sym):
     if os.path.isdir(path):
         names = [n % s for s in (mkt.plain_symbol(sym), mkt.yahoo_symbol(sym))
                  for n in ("%s-60d5m.json", "%s-60d5m.json.gz")]
+        names.append("%s.json" % mkt.plain_symbol(sym))       # the connector store, trader/data/5m
         for name in names:
             if os.path.exists(os.path.join(path, name)):
                 path = os.path.join(path, name)
@@ -299,16 +305,16 @@ def split_sessions(bars):
     return days
 
 
-def full_sessions(days, before):
-    """Full sessions (all 75 bars) strictly before the plan's date, oldest first,
-    and the short ones that were left out (short sessions, gaps, halts)."""
+def full_sessions(days, before, need=SESSION_BARS):
+    """Sessions strictly before the plan's date that have every one of the first `need` bars,
+    oldest first (cut to those bars), and the ones left out (short sessions, gaps, halts)."""
     full, short = [], []
     for d in sorted(days):
         if d >= before:
             continue
         s = days[d]
-        if len(s) == SESSION_BARS:
-            full.append((d, [s[i] for i in range(SESSION_BARS)]))
+        if all(i in s for i in range(need)):
+            full.append((d, [s[i] for i in range(need)]))
         else:
             short.append({"date": d, "bars": len(s)})
     return full, short
@@ -318,9 +324,10 @@ def full_sessions(days, before):
 
 def build_pool(sessions):
     """pool[i] = every past session's bar i as (o, h, l, c) / bar i-1's close, in date order."""
-    pool = [[] for _ in range(SESSION_BARS)]
+    n = len(sessions[0][1]) if sessions else SESSION_BARS
+    pool = [[] for _ in range(n)]
     for _, D in sessions:
-        for i in range(1, SESSION_BARS):
+        for i in range(1, n):
             pc = D[i - 1]["c"]
             pool[i].append((D[i]["o"] / pc, D[i]["h"] / pc, D[i]["l"] / pc, D[i]["c"] / pc))
     return pool
@@ -337,7 +344,7 @@ def simulate(pool, entry, stop, target, k, last, replays=10000, seed=19, window=
     r_target = round(((target - entry) if long else (entry - target)) / risk, 4)
 
     def slot(rng, i):
-        return i if window == 0 else min(SESSION_BARS - 1, max(1, i + rng.randint(-window, window)))
+        return i if window == 0 else min(len(pool) - 1, max(1, i + rng.randint(-window, window)))
 
     rng = random.Random(seed)
     choice = rng.choice
@@ -681,6 +688,8 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
     msym = str(meta.get("symbol") or "").upper()
     if msym and mkt.plain_symbol(msym) != sym:
         raise TMError("the data is for %s but the plan is for %s" % (msym, sym))
+    if meta.get("dataSource"):
+        source = meta["dataSource"]
     gran = meta.get("dataGranularity")
     if gran and gran != "5m":
         raise TMError("the data has %s bars; the time machine needs 5-minute bars" % gran)
@@ -690,7 +699,11 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
     short_day = mkt.SHORT_SESSIONS.get(plan["date"])
     early = bool(short_day)
     end_min = mkt.minutes(short_day[0]) if early else CLOSE_MIN
-    until_min = end_min if until is None else parse_clock(until, "--until")
+    if until is None:
+        flat = parse_clock(plan.get("flat_by") or DEFAULT_UNTIL, "flat_by")
+        until_min = min(end_min, flat - (flat - OPEN_MIN) % 5)
+    else:
+        until_min = parse_clock(until, "--until")
     if (until_min - OPEN_MIN) % 5 or until_min > end_min:
         raise TMError("--until must be on the 5-minute grid and no later than %s%s"
                       % (clock12(end_min), " (a short session)" if early else ""))
@@ -710,10 +723,15 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
     if not eb["l"] - 0.01 <= plan["entry"] <= eb["h"] + 0.01:
         warn.append("the plan's entry %.2f is outside that bar's range %.2f to %.2f"
                     % (plan["entry"], eb["l"], eb["h"]))
-    sessions, short = full_sessions(days, plan["date"])
+    sessions, short = full_sessions(days, plan["date"], last + 1)
     if len(sessions) < MIN_SESSIONS:
-        raise TMError("only %d full session(s) of %s before %s in the data; the time machine needs at least %d"
-                      % (len(sessions), sym, plan["date"], MIN_SESSIONS))
+        hint = ""
+        if until_min > 15 * 60 + 15:
+            hint = (". Stocks with F&O stopped continuous trading at 15:15 from 3 August to 4 December 2026, so "
+                    "those days are not complete past that: replay to your flat-by time (--until 15:10)")
+        raise TMError("only %d full session(s) of %s before %s with every bar up to %s in the data; the time "
+                      "machine needs at least %d%s" % (len(sessions), sym, plan["date"], clock24(until_min),
+                                                       MIN_SESSIONS, hint))
     pool = build_pool(sessions)
     mc = simulate(pool, plan["entry"], plan["stop"], plan["target"], k, last, replays, seed, window, plan["side"])
     mc = dict(mc, until=clock24(until_min), pool_sessions=len(sessions), pool_from=sessions[0][0],
@@ -735,7 +753,9 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
         "source": source,
         "data": {"symbol": msym or sym, "interval": "5m", "range": "60d",
                  "last_bar": "%s %s IST" % (last_bar["date"], last_bar["start"]),
-                 "dropped": dropped, "short_sessions_left_out": short},
+                 "dropped": dropped, "short_sessions_left_out": short,
+                 "fetched": mkt.to_ist(utc_of(meta["regularMarketTime"])).strftime("%H:%M")
+                 if meta.get("dataSource") and meta.get("regularMarketTime") else None},
         "plan": plan_out,
         "mc": mc,
         "history": history,
@@ -780,6 +800,8 @@ def report(doc):
         % (m["avg_R"], p["risk_per_share"], ("+%g" % m["r_at_target"]), ),
         "",
     ]
+    if doc.get("source") == feed.SOURCE:
+        lines.insert(3, "Bars from the %s." % feed.label(feed.SOURCE, doc["data"].get("fetched")))
     if h.get("rule"):
         ru = h["rule"]
         stop_words = {"or_mid": "opening-range midpoint", "or_low": "opening-range low",
@@ -798,8 +820,8 @@ def report(doc):
     for w in doc.get("warnings") or []:
         lines.append("Note: " + w + ".")
     if doc["data"]["short_sessions_left_out"]:
-        lines.append("Left out %d short session(s) (short sessions, gaps or halts): %s."
-                     % (len(doc["data"]["short_sessions_left_out"]),
+        lines.append("Left out %d session(s) without every bar up to %s (gaps, halts or short days): %s."
+                     % (len(doc["data"]["short_sessions_left_out"]), until,
                         ", ".join(x["date"] for x in doc["data"]["short_sessions_left_out"])))
     lines.append(doc["note"] + " Repeat this run with --seed %d." % m["seed"])
     return lines
@@ -861,14 +883,39 @@ def _write(path, doc):
         fh.write("\n")
 
 
+def live_chart(plan):
+    """(chart text, source): stored connector bars that reach the entry bar, else Yahoo."""
+    day = datetime.date.fromisoformat(plan["date"])
+    need = mkt.ist_to_utc(datetime.datetime.combine(day, mkt.OPEN)
+                          + datetime.timedelta(minutes=5 * (plan["entry_bar"] + 1)))
+    try:
+        text, why = feed.stored(plan["symbol"], day, need)
+    except feed.FeedError as e:
+        raise TMError(str(e))
+    if text is not None:
+        return text, feed.SOURCE
+    try:
+        return fetch_chart(plan["symbol"]), "yahoo"
+    except TMError as e:
+        if why:
+            raise TMError("%s. Yahoo: %s" % (why, e))
+        raise
+
+
 def compute(a):
     now = parse_now(a.now)
     plan = load_plan(a, now)
     if a.offline:
         text, source = read_offline(a.offline, plan["symbol"]), "offline"
     else:
-        text, source = fetch_chart(plan["symbol"]), "yahoo"
-    return time_machine(text, plan, now, a.replays, a.seed, a.window, a.until, source)
+        text, source = live_chart(plan)
+    try:
+        return time_machine(text, plan, now, a.replays, a.seed, a.window, a.until, source)
+    except TMError as e:
+        if source == feed.SOURCE and "full session" in str(e):
+            raise TMError("%s. The bars are the stored Groww ones: import about 90 days of 5-minute candles "
+                          "(feed.py groww)" % e)
+        raise
 
 
 def cmd_run(a):
@@ -922,7 +969,7 @@ def main(argv=None):
         p.add_argument("--replays", type=int, default=10000)
         p.add_argument("--seed", type=int, default=19)
         p.add_argument("--window", type=int, default=2, help="draw from the same time of day +- this many bars")
-        p.add_argument("--until", help="end each replay at this time (default 15:30, the NSE close)")
+        p.add_argument("--until", help="end each replay at this time (default: the plan's flat-by, else 15:10)")
         p.add_argument("--offline", metavar="FILE", help="a saved Yahoo chart JSON (.json or .json.gz), no network")
         p.add_argument("--now", help='pretend it is this time ("2026-12-01 09:45" India time, or ISO with Z)')
 

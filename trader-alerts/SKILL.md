@@ -57,6 +57,22 @@ Symbols are NSE symbols (`RELIANCE`, `M&M`, `BAJAJ-AUTO`); the `.NS` or
 | `trader/prices.json` | the latest quotes, merged in, for trader-budget and trader-risk |
 | `trader/portfolio.json` | the tickers held, for `quote --holdings` |
 
+## Data from the Groww connector (when it is there)
+
+The Python tools cannot call a connector; Claude can. When the Groww connector is
+available, bring its data in with `feed.py` (in this folder), then run the tool as
+usual. A stored series or quote is used when it is new enough; otherwise the tool
+asks Yahoo, and says so if neither works. Every report names its source.
+
+For alerts and sizing only a price is needed: `get_ltp` for the symbols, then for
+each NSE result
+`python3 "${CLAUDE_SKILL_DIR}/feed.py" quote SYMBOL PRICE --prev-close P --at "<result_timestamp>"`,
+then `alerts.py check` within 5 minutes. A quote older than that is not used.
+
+Bars still forming when the answer was made are dropped, so a half bar can never
+trigger anything. Never use a connector to place, change or cancel an order: this
+pack trades on paper only.
+
 ## Rule types
 
 | type | rings when | rings again |

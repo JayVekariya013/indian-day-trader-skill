@@ -69,7 +69,7 @@ your max loss per trade and your broker's brokerage.
 | `/trader-news` | News Monitor | NSE announcements, results and board meetings, plus headlines, for every stock you watch; flags what moves stocks. |
 | `/trader-entry` | Entry Timer | Watches a setup bar by bar from 9:15 IST and tells you the moment to get in. |
 | `/trader-exit` | Exit Planner | Sets your stop and target on the NSE tick before you enter, and a 15:10 flat-by before the MIS square-off. |
-| `/trader-timemachine` | Time Machine | Replays the rest of the session 10,000 times from the stock's own 75-bar NSE sessions, plus every past time the setup fired. |
+| `/trader-timemachine` | Time Machine | Replays the rest of the session 10,000 times from the stock's own recent NSE sessions, up to your 15:10 flat-by, plus every past time the setup fired. |
 | `/trader-budget` | Budget Manager | Sizes every position in rupees to your budget and your max loss, with brokerage, STT, stamp duty and GST inside it. No leverage. |
 | `/trader-risk` | Risk Manager | Checks every order against your limits and the NSE's rules (ticks, circuits, the IST window, BE/BZ, GSM) and blocks anything over them. |
 | `/trader-broker` | Paper Broker | Fills the one order you say yes to in a local paper account, with slippage and charges, then exits at the stop, the target or 15:10. |
@@ -183,6 +183,11 @@ can do things those 60 days never did.
 **A stop is a plan, not a guarantee.** Across a gap, or with a stock locked at
 its lower circuit, a stop can fill well past its price or not fill.
 
+**Groww, if you have the connector.** With the Groww MCP connector in Claude,
+Claude can fetch 5-minute bars and quotes there and hand them to the tools
+(`feed.py`), which then use them instead of Yahoo and say so in their reports.
+It reads data only; this pack never places an order through a connector.
+
 **The data is free and partly unofficial.** NSE's archive files are official.
 Yahoo Finance's chart endpoint is not: it can lag, change, rate-limit you, or
 be blocked on your network (it is on some office networks; the NSE-based
@@ -216,6 +221,7 @@ trader-alerts/      SKILL.md, alerts.py, alerts.example.json
 trader-analyst/     SKILL.md, facts.py
 trader-insider/     SKILL.md, insider.py
 (each folder)       market_in.py: the shared NSE clock, calendar, ticks, charges and symbols
+(data users)        feed.py: bars and quotes brought in from the Groww connector
 docs/               INDIA_PORT_PLAN.md, STATUS.md
 tests/              unittest suite, synthetic NSE data (nse_synth.py) and real NSE results filings
 ```

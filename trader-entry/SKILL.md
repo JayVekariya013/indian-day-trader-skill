@@ -47,6 +47,30 @@ saved Yahoo chart JSON, `.json` or `.json.gz`, or a folder of
 `watch` with `--now` or `--offline` runs on a simulated clock and replays the
 day bar by bar without waiting.
 
+## Data from the Groww connector (when it is there)
+
+The Python tools cannot call a connector; Claude can. When the Groww connector is
+available, bring its data in with `feed.py` (in this folder), then run the tool as
+usual. A stored series or quote is used when it is new enough; otherwise the tool
+asks Yahoo, and says so if neither works. Every report names its source.
+
+1. Get the quote first (`get_ltp` for the NSE symbol): it names the stock and
+   gives the previous close.
+2. Call `fetch_historical_candle_data` with the company name, segment `CASH`,
+   `interval_in_minutes` 5, and `start_date` about 15 days back to today. An answer that large is saved to a file by
+   the app: pass that file on as it is. Never retype candles by hand when you can
+   ask for more days instead.
+3. `python3 "${CLAUDE_SKILL_DIR}/feed.py" groww <that file> --symbol SYMBOL --prev-close P`
+   (it refuses candles that do not match that previous close).
+4. `entry.py check SYMBOL` straight away. The series must have been fetched after
+   the last finished bar: to check again after the next bar closes, fetch again.
+   `entry.py watch` cannot refresh a connector by itself: use `check` in a loop
+   in which you fetch and import first.
+
+Bars still forming when the answer was made are dropped, so a half bar can never
+trigger anything. Never use a connector to place, change or cancel an order: this
+pack trades on paper only.
+
 ## What it reads and writes
 
 | file | what |
