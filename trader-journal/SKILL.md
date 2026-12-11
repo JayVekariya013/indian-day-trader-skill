@@ -57,6 +57,21 @@ Run it from the project folder that holds `trader/`.
    without complete bars; fetch them rather than pass `--allow-missing`.
 4. `journal.py report`, and tell the user what changed.
 
+## Comparing a setting
+
+To try a different value without touching `trader/config.json`, put it in
+`trader/compare/<name>/override.json`:
+
+```json
+{"max_position_pct": 30, "tested_from": "2026-12-14"}
+```
+
+From then on `day` records each day twice, the current settings in
+`trader/journal/` and the changed ones in `trader/compare/<name>/journal/`, and
+`report` sets them side by side. Set `tested_from` to the next trading day: days
+before it were already seen when the value was picked, so only the "new days"
+line can say whether it is better. Remove the folder's `override.json` to stop.
+
 ## What a day's replay assumes
 
 - Entry: the first 5-minute close above the 15-minute opening range, up to

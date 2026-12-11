@@ -1,7 +1,7 @@
 # Status: what is built, what is tested, what is pending
 
 Updated at the end of every milestone. The plan and the reasons behind it are in
-[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-10, the trade journal (trader-journal) and the live run after the close (below), then 2026-12-09; before that 2026-12-07 after the close: the new NSE timings and the square-off time checked, and a previous-close fix in the Groww feed (see below). 222 tests pass. Next: M9 (F&O) and the pending lists below.
+[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-11, the journal's fourth day (below); 2026-12-10, the trade journal and the live run after the close; then 2026-12-09; before that 2026-12-07 after the close: the new NSE timings and the square-off time checked, and a previous-close fix in the Groww feed (see below). 223 tests pass. Next: M9 (F&O) and the pending lists below.
 
 Legend: **Unit** = covered by the offline test suite (`python3 -m unittest discover -s tests`).
 **Live** = run against the real data source. "Synthetic" means the tests use made-up
@@ -25,7 +25,7 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 | trader-insider (replaces trader-pelosi) | M7 | yes | 10, synthetic | yes: deals, pledges, insider feed (2026-12-02) | NSE's insider-trading RSS is stale (newest item 2026-05-02): the tool says so and gives the manual route |
 | trader-analyst | M7 | yes | 11: 3 real NSE filings + synthetic | yes: 6 real NSE filings parsed (2026-12-02); Yahoo part **not** run live | You give it each NSE results filing (link or saved file); Yahoo fundamentals are automatic where Yahoo is reachable |
 | README, plugin manifest, licence | M8 | yes | 12 repo checks | n/a | Plugin `indian-day-trader-skill` 1.0.0, your repo; the original author credited (MIT) |
-| trader-journal (new, 12th skill) | 2026-12-10 | n/a | 11, synthetic: one whole day through the real tools | yes: 8, 9 and 10 December on Groww bars | Records every day's setups and outcomes and reports profitability. A replay, not paper trading. Data lives outside the repo |
+| trader-journal (new, 12th skill) | 2026-12-10 | n/a | 12, synthetic: one whole day through the real tools | yes: 8, 9 and 10 December on Groww bars | Records every day's setups and outcomes and reports profitability. A replay, not paper trading. Data lives outside the repo |
 | F&O | M9 | **no** | | | Decision D5 (long only) still to be pinned down for F&O |
 
 ## Built and tested
@@ -157,6 +157,21 @@ Found:
 - Groww's name search can return another company ("LTM Limited" gave a Rs 190 stock; search "LTM"). The
       `--prev-close` check of `feed.py` caught it.
 - [ ] Journal: a larger sample, either day by day or by back-filling the weeks Groww still holds.
+- [x] 2026-12-11 recorded after the close with the installed plugin and Groww bars (20 of 20 imported): 11 triggered,
+      all passed, 2 taken (HAL, KEC: -Rs 730), all 11 +Rs 1,089. Four days now: 11 taken trades, +Rs 917; all 40
+      passed setups, -Rs 161.
+- [ ] To decide: `max_position_pct` 75 lets one tight-stop trade use most of the cash, so later setups cannot be
+      taken (11 December: HAL held Rs 71,000 of the Rs 90,000 until 15:10). Compared on 8 to 11 December:
+      75 %: 11 taken, +Rs 917, average R +0.15; all 40 passed -Rs 161. 30 %: 12 taken, +Rs 1,183, average R +0.35;
+      all 40 +Rs 645. 30 % was better on two days, the same on one, much worse on 8 December (+Rs 341 against
+      +Rs 1,250). It also shrinks 26 of the 40 setups below Rs 400 of planned loss (2 at 75 %). Four days, and 30 %
+      was picked after seeing them: no basis to change yet. Config left at 75.
+      From 2026-12-14 the journal records both (`trade-journal/trader/compare/cap30/override.json`); judge 30 % on
+      those new days only.
+- [x] 2026-12-11: `journal.py day` records every `trader/compare/<name>/override.json` beside the current settings,
+      and `report` sets them side by side, new days separate from days already seen. Checked on 11 December.
+- [x] 2026-12-11: the journal's `rules` column did not show the budget or the position cap, so a change in them
+      would have been invisible. Fixed (plugin version 1.1.1); the four days were re-recorded with identical results.
 - [ ] `scan.py orb --offline` prints "Yahoo" in its header when the bars it reads came from Groww.
 - [ ] Several setups can trigger on the same bar and the pack has no rule for choosing among them under the
       trade limit.
@@ -208,4 +223,5 @@ Found:
 - [ ] The 2026 holiday list and the tick-size bands against NSE's own circulars (taken from broker copies)
 - [ ] Charges against a real contract note from your broker
 - [ ] A full trading day on paper with real prices, from scan to flat-by
-- [ ] Installing the plugin from GitHub (`/plugin marketplace add JayVekariya013/indian-day-trader-skill`)
+- [x] Installing the plugin from GitHub (`/plugin marketplace add JayVekariya013/indian-day-trader-skill`): seen on
+      2026-12-11, version 1.1.0, all 12 skills loaded; the plugin's `scan.py` ran on NSE data

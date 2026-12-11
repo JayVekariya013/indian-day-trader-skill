@@ -169,6 +169,7 @@ class WholeDay(InTempDir):
         self.assertGreater(qty, 0)
         self.assertAlmostEqual(float(t["net"]), 3.0 * qty - float(t["charges"]), places=2)
         self.assertNotEqual(t["tm_avg_r"], "")
+        self.assertIn("position cap 75%", t["rules"])        # a changed size limit must show in the rows
         self.assertEqual((days[0]["tested"], days[0]["triggered"], days[0]["taken"]), ("1", "1", "1"))
         self.assertTrue(os.path.exists(os.path.join("trader", "journal", "bars", "2026-12-01.json.gz")))
         code, out, err = run(["report"])
@@ -176,6 +177,24 @@ class WholeDay(InTempDir):
         self.assertIn("too few", out)
         code, out, err = run(["show", "2026-12-01"])
         self.assertIn("RELIANCE", out)
+
+    def test_a_setting_to_compare_is_recorded_beside_the_current_one(self):
+        os.makedirs(os.path.join("trader", "compare", "cap30"))
+        self.save(os.path.join("trader", "compare", "cap30", "override.json"),
+                  {"max_position_pct": 30, "tested_from": "2026-12-02"})
+        code, out, err = run(["day", "2026-12-01"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("Also with cap30", out)
+        main = self.rows("trades.csv")[0]
+        other = self.rows(os.path.join(os.pardir, "compare", "cap30", "journal", "trades.csv"))[0]
+        self.assertIn("position cap 75%", main["rules"])
+        self.assertIn("position cap 30%", other["rules"])
+        self.assertIn("budget 100000", other["rules"])                  # everything else from the main config
+        self.assertLess(int(other["qty"]), int(main["qty"]))
+        self.assertLessEqual(float(other["value"]), 30000)
+        code, out, err = run(["report"])
+        self.assertIn("## Comparison: cap30 (max_position_pct 30)", out)
+        self.assertIn("No new day yet", out)                            # tested_from is after the only day
 
     def test_missing_bars_stop_the_day_unless_allowed(self):
         self.watchlist("2026-11-30", "RELIANCE", "TCS")

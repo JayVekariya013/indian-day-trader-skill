@@ -16,6 +16,11 @@ report  profitability over the recorded days, after charges.
 
 This is a replay, not paper trading: nothing is approved, filled or placed.
 
+Comparing a setting: a file trader/compare/<name>/override.json, such as
+{"max_position_pct": 30, "tested_from": "2026-12-14"}, makes `day` record the same day a second
+time with those config values changed, into trader/compare/<name>/journal/, and `report` sets the
+two side by side. Days before tested_from were seen before the setting was chosen.
+
 Files, in trader/journal/ (--journal): trades.csv (one row per setup that triggered), days.csv
 (one row per replayed day, days without a trade included), report.md, and bars/<date>.json.gz
 (that day's bars of every stock tested, so other stops and targets can be tried later: free
@@ -138,9 +143,10 @@ def apply_limits(trades, cfg):
 
 def rules_text(cfg, top):
     return ("orb 15m on 5m | stop range midpoint | target 2R | out %s | entry by %s | max loss %s | %s a day | "
-            "slip %s tick | top %s by turnover" % (cfg["flat_by"], cfg["no_entries_after"],
-                                                   cfg["max_loss_per_trade_inr"], cfg["max_trades_per_day"],
-                                                   cfg["paper_slippage_ticks"], top))
+            "daily loss %s | budget %s less %s%% | position cap %s%%, order %s | slip %s tick | top %s by turnover" % (
+                cfg["flat_by"], cfg["no_entries_after"], cfg["max_loss_per_trade_inr"], cfg["max_trades_per_day"],
+                cfg["max_daily_loss_inr"], cfg["budget"], cfg["cash_buffer_pct"], cfg.get("max_position_pct"),
+                cfg.get("max_order_inr"), cfg["paper_slippage_ticks"], top))
 
 
 # ---------------------------------------------------------------- running the pack's tools
@@ -249,6 +255,20 @@ def replace_day(path, fields, day, new):
     write_rows(path, fields, rows)
 
 
+# ---------------------------------------------------------------- settings to compare
+
+def variants(journal):
+    """[(name, overrides, journal folder)] from compare/<name>/override.json beside the journal folder."""
+    base = os.path.join(os.path.dirname(os.path.abspath(journal)), "compare")
+    found = []
+    for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        path = os.path.join(base, name, "override.json")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                found.append((name, json.load(fh), os.path.join(base, name, "journal")))
+    return found
+
+
 # ---------------------------------------------------------------- day
 
 def load_list(path, day, top):
@@ -279,12 +299,11 @@ def run_day(a):
     day = datetime.date.fromisoformat(a.date)
     if not mkt.session(day):
         raise JournalError("%s was not an NSE trading day" % day)
-    cfg = dict(DEFAULTS)
-    if os.path.exists(a.config):
-        with open(a.config, encoding="utf-8") as fh:
-            cfg.update(json.load(fh))
-    else:
+    if not os.path.exists(a.config):
         raise JournalError("no %s: copy trader-budget/config.example.json there" % a.config)
+    with open(a.config, encoding="utf-8") as fh:
+        own = json.load(fh)
+    cfg = dict(DEFAULTS, **own)
     list_date, hits = load_list(a.watchlist, day, a.top)
     flat_by = str(cfg["flat_by"])
     charts, missing = {}, []
@@ -299,6 +318,35 @@ def run_day(a):
     if missing and not a.allow_missing:
         raise JournalError("no complete 5-minute bars of %s for: %s. Fetch them with the connector and run feed.py "
                            "groww (or --allow-missing to record the day without them)" % (day, " ".join(missing)))
+    listed = (list_date, hits, charts, missing)
+    got = record_day(a, day, cfg, a.config, a.journal, listed)
+    os.makedirs(os.path.join(a.journal, "bars"), exist_ok=True)
+    with gzip.open(os.path.join(a.journal, "bars", "%s.json.gz" % day), "wt", encoding="utf-8") as fh:
+        json.dump({"date": day.isoformat(), "columns": ["time", "open", "high", "low", "close", "volume"],
+                   "bars": charts}, fh)
+    print("\n%s: %d tested, %d triggered, %d passed risk, %d taken under the limits." % (
+        day, len(charts), got["triggered"], got["passed"], got["taken"]))
+    print("Net after charges: taken %+.2f, every passed setup %+.2f. Recorded in %s." % (
+        got["net_taken"], got["net_all"], a.journal))
+    for name, over, folder in variants(a.journal):
+        changed = {k: v for k, v in over.items() if k != "tested_from"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(dict(own, **changed), fh)
+            other = record_day(a, day, dict(cfg, **changed), path, folder, listed, quiet=True)
+        write_report(folder)
+        print("Also with %s: %d taken, net %+.2f, every passed setup %+.2f." % (
+            name, other["taken"], other["net_taken"], other["net_all"]))
+    write_report(a.journal)
+    return 0
+
+
+def record_day(a, day, cfg, cfg_path, journal, listed, quiet=False):
+    """Run the day's list through the tools under one config and write its rows into `journal`."""
+    list_date, hits, charts, missing = listed
+    flat_by = str(cfg["flat_by"])
+    say = (lambda *x, **k: None) if quiet else print
     rules = rules_text(cfg, a.top)
     trades, no_entry = [], []
     with tempfile.TemporaryDirectory() as tmp:
@@ -306,17 +354,17 @@ def run_day(a):
             sym = mkt.plain_symbol(h["symbol"])
             if sym not in charts:
                 continue
-            print("  %2d %-12s" % (rank, sym), end=" ", flush=True)
-            status, row = one_setup(sym, day.isoformat(), h.get("price"), a.config, a.universe, tmp)
+            say("  %2d %-12s" % (rank, sym), end=" ", flush=True)
+            status, row = one_setup(sym, day.isoformat(), h.get("price"), cfg_path, a.universe, tmp)
             if status != "trade":
                 no_entry.append(sym)
-                print(row)
+                say(row)
                 continue
             r = replay(charts[sym], row["trigger_time"], row["entry"], row["stop"], row["target"], row["tick"],
                        flat_by, int(cfg["paper_slippage_ticks"]))
             if r is None:
                 no_entry.append(sym)
-                print("triggered with no bar left to trade")
+                say("triggered with no bar left to trade")
                 continue
             row.update(r)
             gross = (row["fill_out"] - row["fill_in"]) * row["qty"]
@@ -329,27 +377,18 @@ def run_day(a):
                         "gross": round(gross, 2) + 0.0, "charges": round(ch, 2), "net": round(gross - ch, 2) + 0.0,
                         "r_multiple": round(r_mult, 2), "rules": rules})
             trades.append(row)
-            print("%s %s, %s %s, net %+.2f (%s)" % (row["trigger_time"], row["risk_check"], row["exit_reason"],
-                                                    row["exit_time"], row["net"], "%+.2fR" % row["r_multiple"]))
+            say("%s %s, %s %s, net %+.2f (%s)" % (row["trigger_time"], row["risk_check"], row["exit_reason"],
+                                                  row["exit_time"], row["net"], "%+.2fR" % row["r_multiple"]))
     taken = apply_limits(trades, cfg)
     passed = [t for t in trades if t["risk_check"] == "PASS"]
-    replace_day(os.path.join(a.journal, "trades.csv"), TRADE_FIELDS, day.isoformat(), trades)
-    replace_day(os.path.join(a.journal, "days.csv"), DAY_FIELDS, day.isoformat(), [{
+    summary = {"triggered": len(trades), "passed": len(passed), "taken": len(taken),
+               "net_taken": round(sum(t["net"] for t in taken), 2), "net_all": round(sum(t["net"] for t in passed), 2)}
+    replace_day(os.path.join(journal, "trades.csv"), TRADE_FIELDS, day.isoformat(), trades)
+    replace_day(os.path.join(journal, "days.csv"), DAY_FIELDS, day.isoformat(), [dict(summary, **{
         "date": day.isoformat(), "list_date": list_date, "candidates": len(hits), "tested": len(charts),
-        "triggered": len(trades), "passed": len(passed), "taken": len(taken),
-        "net_taken": round(sum(t["net"] for t in taken), 2), "net_all": round(sum(t["net"] for t in passed), 2),
         "no_entry": " ".join(no_entry), "missing": " ".join(missing), "rules": rules,
-        "recorded_at": mkt.utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")}])
-    os.makedirs(os.path.join(a.journal, "bars"), exist_ok=True)
-    with gzip.open(os.path.join(a.journal, "bars", "%s.json.gz" % day), "wt", encoding="utf-8") as fh:
-        json.dump({"date": day.isoformat(), "columns": ["time", "open", "high", "low", "close", "volume"],
-                   "bars": charts}, fh)
-    write_report(a.journal)
-    print("\n%s: %d tested, %d triggered, %d passed risk, %d taken under the limits." % (
-        day, len(charts), len(trades), len(passed), len(taken)))
-    print("Net after charges: taken %+.2f, every passed setup %+.2f. Recorded in %s." % (
-        sum(t["net"] for t in taken), sum(t["net"] for t in passed), a.journal))
-    return 0
+        "recorded_at": mkt.utc_now().strftime("%Y-%m-%dT%H:%M:%SZ")})])
+    return summary
 
 
 # ---------------------------------------------------------------- report
@@ -451,9 +490,53 @@ def _between(rows, a, b):
     return [r for r in rows if (not a or r["date"] >= a) and (not b or r["date"] <= b)]
 
 
+def comparison_text(journal, trades, days):
+    """The current settings against each variant, on the days both have recorded."""
+    out = []
+    for name, over, folder in variants(journal):
+        v_trades = read_rows(os.path.join(folder, "trades.csv"))
+        v_days = read_rows(os.path.join(folder, "days.csv"))
+        common = set(d["date"] for d in days) & set(d["date"] for d in v_days)
+        if not common:
+            continue
+        changed = ", ".join("%s %s" % (k, v) for k, v in sorted(over.items()) if k != "tested_from")
+        since = str(over.get("tested_from") or "")
+        windows = [("all days", common)]
+        if since:
+            windows.insert(0, ("new days, from %s" % since, set(d for d in common if d >= since)))
+        out += ["", "## Comparison: %s (%s)" % (name, changed), "",
+                "| days | setting | taken | win rate | avg R | net taken Rs | net all passed Rs |",
+                "| --- | --- | --- | --- | --- | --- | --- |"]
+        tally = []
+        for label, picked in windows:
+            for who, t_rows in (("current", trades), (name, v_trades)):
+                passed = [t for t in t_rows if t["date"] in picked and t["risk_check"] == "PASS"]
+                s = stats([t for t in passed if t["taken"] == "yes"])
+                out.append("| %s (%d) | %s | %d | %s | %s | %+.0f | %+.0f |" % (
+                    label, len(picked), who, s["trades"],
+                    "%.0f%%" % (100 * s["win_rate"]) if s["trades"] else "-",
+                    "%+.2f" % s["avg_r"] if s["trades"] else "-", s.get("net", 0.0),
+                    sum(float(t["net"]) for t in passed)))
+            mine = dict((d["date"], float(d["net_taken"])) for d in days if d["date"] in picked)
+            theirs = dict((d["date"], float(d["net_taken"])) for d in v_days if d["date"] in picked)
+            if picked:
+                tally.append("%s, day by day: %s better on %d, the same on %d, worse on %d." % (
+                    label.capitalize(), name, sum(theirs[d] > mine[d] for d in picked),
+                    sum(theirs[d] == mine[d] for d in picked), sum(theirs[d] < mine[d] for d in picked)))
+        out += [""] + tally
+        if since and not windows[0][1]:
+            out.append("No new day yet: every day so far was seen before this setting was chosen, so it proves "
+                       "nothing.")
+    return out
+
+
 def write_report(journal, start=None, end=None, save=True):
-    text = report_text(_between(read_rows(os.path.join(journal, "trades.csv")), start, end),
-                       _between(read_rows(os.path.join(journal, "days.csv")), start, end))
+    trades = _between(read_rows(os.path.join(journal, "trades.csv")), start, end)
+    days = _between(read_rows(os.path.join(journal, "days.csv")), start, end)
+    text = report_text(trades, days)
+    extra = comparison_text(journal, trades, days)
+    if extra:
+        text += "\n".join(extra) + "\n"
     if save:
         with open(os.path.join(journal, "report.md"), "w", encoding="utf-8") as fh:
             fh.write(text)
