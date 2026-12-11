@@ -1,6 +1,6 @@
 # The Indian Day Trader skill
 
-11 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every entry and exit, size every trade with Indian charges included, and replay every outcome before you risk a rupee. Paper trading only.
+12 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every entry and exit, size every trade with Indian charges included, replay every outcome before you risk a rupee, and keep a journal of how the rules did. Paper trading only.
 
 Free, MIT, no signup, no API key. The tools are plain Python that read free
 public data: the NSE's own archive files (the equity list, price bands,
@@ -61,7 +61,7 @@ The tools need Python 3.8 or newer. Nothing to pip install. Start with
 `cp trader-budget/config.example.json trader/config.json` and set your budget,
 your max loss per trade and your broker's brokerage.
 
-## The eleven
+## The twelve
 
 | command | job | what it does |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ your max loss per trade and your broker's brokerage.
 | `/trader-alerts` | Price Alerts | Rings on the pre-open, the 9:15 bell, a price, your stop, your target or the flat-by time. |
 | `/trader-analyst` | Earnings Analyst | Reads NSE results filings (and Yahoo fundamentals) and sums up what changed, quarter by quarter. |
 | `/trader-insider` | Insider Tracker | Bulk and block deals, promoter pledges and SEBI insider-trading disclosures from NSE's files. |
+| `/trader-journal` | Trade Journal | After the close, records what the rules would have done on the morning's list, and reports profitability over the days. A replay, not paper trading. |
 
 ## How to use it
 
@@ -86,6 +87,7 @@ what the last one wrote:
 scanner -> news -> entry -> exit -> timemachine -> budget -> risk -> broker   (one trade)
 alerts, then broker exits: stop, target, flat by 15:10                         (while it is open)
 news / insider / analyst                                                       (on a schedule)
+journal: after the close, the day's setups and their outcomes                  (every trading day)
 ```
 
 An example on SYNTHETIC prices (the made-up test day in
@@ -143,6 +145,8 @@ python3 trader-alerts/alerts.py check                                # rings wha
 python3 trader-broker/ticket.py exits                                # stop, target, flat by 15:10
 python3 trader-insider/insider.py new                                # deals, pledges, insider filings
 python3 trader-analyst/facts.py add <NSE results filing link>        # then: facts.py show SYMBOL
+python3 trader-journal/journal.py day 2026-12-10 --watchlist trader/lists/2026-12-10.json   # record a day
+python3 trader-journal/journal.py report                             # profitability so far
 ```
 
 ```bash
@@ -220,6 +224,7 @@ trader-broker/      SKILL.md, ticket.py
 trader-alerts/      SKILL.md, alerts.py, alerts.example.json
 trader-analyst/     SKILL.md, facts.py
 trader-insider/     SKILL.md, insider.py
+trader-journal/     SKILL.md, journal.py
 (each folder)       market_in.py: the shared NSE clock, calendar, ticks, charges and symbols
 (data users)        feed.py: bars and quotes brought in from the Groww connector
 docs/               INDIA_PORT_PLAN.md, STATUS.md

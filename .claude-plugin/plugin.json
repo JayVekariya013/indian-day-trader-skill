@@ -1,7 +1,7 @@
 {
   "name": "indian-day-trader-skill",
-  "description": "11 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every entry and exit, size every trade with Indian charges included, and replay every outcome before you risk a rupee. Paper trading only.",
-  "version": "1.0.0",
+  "description": "12 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every entry and exit, size every trade with Indian charges included, replay every outcome before you risk a rupee, and keep a journal of how the rules did. Paper trading only.",
+  "version": "1.1.0",
   "author": {
     "name": "JayVekariya013",
     "url": "https://github.com/JayVekariya013"

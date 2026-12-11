@@ -1,7 +1,7 @@
 # Status: what is built, what is tested, what is pending
 
 Updated at the end of every milestone. The plan and the reasons behind it are in
-[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-07 after the close: the new NSE timings and the square-off time checked, and a previous-close fix in the Groww feed (see below). 211 tests pass. Next: M9 (F&O) and the pending lists below.
+[INDIA_PORT_PLAN.md](INDIA_PORT_PLAN.md). Last update: 2026-12-10, the trade journal (trader-journal) and the live run after the close (below), then 2026-12-09; before that 2026-12-07 after the close: the new NSE timings and the square-off time checked, and a previous-close fix in the Groww feed (see below). 222 tests pass. Next: M9 (F&O) and the pending lists below.
 
 Legend: **Unit** = covered by the offline test suite (`python3 -m unittest discover -s tests`).
 **Live** = run against the real data source. "Synthetic" means the tests use made-up
@@ -25,6 +25,7 @@ data built in `tests/nse_synth.py` or in the test file, never real prices.
 | trader-insider (replaces trader-pelosi) | M7 | yes | 10, synthetic | yes: deals, pledges, insider feed (2026-12-02) | NSE's insider-trading RSS is stale (newest item 2026-05-02): the tool says so and gives the manual route |
 | trader-analyst | M7 | yes | 11: 3 real NSE filings + synthetic | yes: 6 real NSE filings parsed (2026-12-02); Yahoo part **not** run live | You give it each NSE results filing (link or saved file); Yahoo fundamentals are automatic where Yahoo is reachable |
 | README, plugin manifest, licence | M8 | yes | 12 repo checks | n/a | Plugin `indian-day-trader-skill` 1.0.0, your repo; the original author credited (MIT) |
+| trader-journal (new, 12th skill) | 2026-12-10 | n/a | 11, synthetic: one whole day through the real tools | yes: 8, 9 and 10 December on Groww bars | Records every day's setups and outcomes and reports profitability. A replay, not paper trading. Data lives outside the repo |
 | F&O | M9 | **no** | | | Decision D5 (long only) still to be pinned down for F&O |
 
 ## Built and tested
@@ -89,6 +90,79 @@ Found while testing:
 - [ ] Without the app saving large results to a file, the candles would have to be written by hand. Groww's
       paid Trade API (not built) is the route to unattended watching.
 
+## Live run, Wednesday 2026-12-09, after the close (about 19:00 IST), no intraday bars
+
+Ran on live data: the stock list (2,414 EQ kept; 208 BE/BZ and 22 GSM dropped); the bhavcopy daily scan, with
+the 2026-12-09 file already out by 18:54 IST (215 of 785 charts matched a rule); news and filings for 8
+symbols (NSE and Google News; Yahoo unreachable, Google News answered 429 for ZENTEC); and the deals feed
+(165 bulk and block deals for 9 December). Not run: entry, exit, time machine, budget, risk and broker, which
+need that day's intraday bars (Yahoo is blocked here and the Groww connector was not in the session).
+
+Found:
+
+- [ ] The scanner's circuit label uses the price band in the list downloaded that evening, not the band that
+      applied during the day. QUICKHEAL's high on 9 December was exactly +20 % of the previous close, yet it is
+      labelled "at the upper circuit (10% band)" although it closed +16.17 %; SAKSOFT closed +10.42 % under the
+      same 10 % label. To fix: show the flag only when the move fits the band, or read the band from that day's file.
+- [x] The deals feed showed the same firm buying and selling the same size in QUICKHEAL, SAKSOFT, TATAELXSI,
+      KPITTECH and OLAELEC (net zero). The tool lists them as deals in your symbols; read them as turnover,
+      not accumulation.
+
+### Same evening, with the Groww connector: replay of 9 December
+
+The morning's list (bhavcopy through 8 December, 258 charts) was rebuilt, and the 12 most-traded hits were taken
+before looking at any result: INFY, DATAPATTNS, BHARATFORG, HSCL, TECHM, BEML, VIKRAMSOLR, TCS, TITAN, LT, HCLTECH,
+FORCEMOT. Their 5-minute bars came from Groww (about 42 sessions each) into `feed.py`: 12 of 12 imported, and every
+`--prev-close` check passed against the NSE close of 8 December. Then entry, exit, budget and time machine ran on those
+real bars with the clock pinned to each entry time (`--now`).
+
+- Entry: 5 triggered (HCLTECH 9:40, DATAPATTNS 9:40, TCS 9:50, INFY 9:55, TECHM 13:00); 7 never closed above their
+  opening range by 14:45.
+- Replay of the rules (entry at the trigger close plus one tick, stop at the opening-range midpoint, 2R target,
+  out at 15:10; one tick of slippage on market exits; a stop assumed first when one bar touches both): HCLTECH +Rs 710
+  (+1.43R), INFY +Rs 175, TECHM +Rs 150, DATAPATTNS -Rs 443 (stop), TCS -Rs 483 (stop). All five: +Rs 110 net of
+  charges. The first three by time, which is all the 3-trades-a-day limit allows: -Rs 216.
+- The time machine at each entry leaned toward the stop for all five (average R from -0.27 to +0.23; the same rule over
+  each stock's last 40 sessions averaged -0.13R to +0.23R): about a coin flip, so five trades say little.
+- Not run: trader-risk, trader-broker, trader-alerts (no yes was given and nothing was placed; this was a replay, not a
+  paper trade). The replay script lives only in the working folder, not in the pack.
+
+- [x] A day replay that keeps its results: built 2026-12-10 as `trader-journal` (entry to risk and time machine; no
+      broker step and no yes, because it is a replay).
+- Correction (2026-12-10): the "-Rs 216 for the first three" above counted a TCS trade there was no cash for. With
+      the cash limit and the same 20-stock list as other days, 9 December reads +Rs 418 taken, +Rs 549 for all seven
+      setups that passed.
+
+## Live run, Thursday 2026-12-10, after the close (about 16:30 IST), Groww bars
+
+Candidates fixed before looking at the day: the 20 most-traded of the 215 charts on the 9 December close. All 20
+imported with `feed.py`, every `--prev-close` check passing. The intraday scan (`scan.py orb --offline`) and the
+entry rule agree: 7 triggered (DIVISLAB, QUICKHEAL, SAKSOFT, TECHM, ZENTEC at 9:35; MAHABANK 11:00; TCS 11:30),
+13 did not. All 7 passed trader-risk one at a time. Replay (same rules as 9 December):
+
+- SAKSOFT +Rs 942 (target at 10:00); QUICKHEAL -Rs 493, TECHM -Rs 501, ZENTEC -Rs 469 (stops); DIVISLAB -Rs 302,
+  MAHABANK -Rs 187, TCS -Rs 149 (out at 15:10). All seven: -Rs 1,160.
+- With the 3-trades-a-day limit, five setups tie at 9:35. Taking them in the list's order (QUICKHEAL, ZENTEC,
+  SAKSOFT): -Rs 21. Any three of the five that fit the cash: from -Rs 1,464 to +Rs 146.
+- Time machine at entry: no setup leaned toward the target; QUICKHEAL had only 11 full sessions, under the 20 needed.
+- Not run: trader-broker and trader-alerts (nothing was approved or placed).
+
+Found:
+
+- [x] Journal back-filled for 8, 9 and 10 December, 20 stocks each: 9 taken trades, +Rs 1,647; all 29 passed
+      setups, -Rs 1,250. Far too few to judge (95 % range for the average R of the taken trades: -0.45 to +1.15),
+      and the gap between the two figures shows how much rests on which setups come first and fit the cash.
+- [x] Fixed on 2026-12-10: the journal freed a position's cash in the same candle it exited, so it could count a
+      trade there was no money for; a sizing refusal recorded the disclaimer line as its reason.
+- Groww's name search can return another company ("LTM Limited" gave a Rs 190 stock; search "LTM"). The
+      `--prev-close` check of `feed.py` caught it.
+- [ ] Journal: a larger sample, either day by day or by back-filling the weeks Groww still holds.
+- [ ] `scan.py orb --offline` prints "Yahoo" in its header when the bars it reads came from Groww.
+- [ ] Several setups can trigger on the same bar and the pack has no rule for choosing among them under the
+      trade limit.
+- [ ] trader-risk's circuit warning reads the same list as the scanner's circuit label (see 9 December): built after
+      the close, it may not hold the band of the day being checked.
+
 ## Pending: to build
 
 - [x] M7: trader-insider (bulk and block deals, promoter pledges, SEBI insider-trading disclosures)
@@ -98,6 +172,11 @@ Found while testing:
   (the list is behind NSE's gated API), so you give it the link
   ```
 - [x] M8: README, plugin manifest and marketplace entry, licence credit, User-Agent strings
+- [ ] Scanner circuit label (found 2026-12-09, user chose to fix it later): "at the upper circuit (N% band)" uses the band in
+  ```
+  the list downloaded that evening, not the band in force that day (QUICKHEAL, SAKSOFT). Show the flag only when the
+  move fits the band, or read the band from that day's file. Details in the 2026-12-09 section above
+  ```
 - [ ] M9: F&O (lot sizes, expiries, premiums, margin, the F&O ban list); decide what "long only" means there
 - [ ] ASM (additional surveillance) list: not in NSE's archive files, so ASM stocks are not filtered
 - [ ] BSE announcements in trader-news (BSE's API answered 403)

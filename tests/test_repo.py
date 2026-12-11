@@ -5,13 +5,13 @@ import unittest
 
 from _load import ROOT
 
-# the Indian pack: eleven skill folders at the root
+# the Indian pack: twelve skill folders at the root
 SKILLS = ["trader-scanner", "trader-news", "trader-entry", "trader-exit", "trader-timemachine",
           "trader-risk", "trader-budget", "trader-broker", "trader-alerts", "trader-analyst",
-          "trader-insider"]
-ABOUT = ("11 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every "
-         "entry and exit, size every trade with Indian charges included, and replay every outcome before you risk a "
-         "rupee. Paper trading only.")
+          "trader-insider", "trader-journal"]
+ABOUT = ("12 Claude skills for intraday trading on the NSE: scan the whole market, track filings and news, time every "
+         "entry and exit, size every trade with Indian charges included, replay every outcome before you risk a "
+         "rupee, and keep a journal of how the rules did. Paper trading only.")
 REPO = "JayVekariya013/indian-day-trader-skill"
 # skills on the way to an order carry the safety block
 ORDER_PATH = ["trader-scanner", "trader-entry", "trader-exit", "trader-timemachine", "trader-budget",
@@ -35,7 +35,7 @@ def every_text_file():
 
 
 class Repo(unittest.TestCase):
-    def test_eleven_skill_folders_at_the_root(self):
+    def test_twelve_skill_folders_at_the_root(self):
         found = sorted(d for d in os.listdir(ROOT)
                        if os.path.isfile(os.path.join(ROOT, d, "SKILL.md")))
         self.assertEqual(found, sorted(SKILLS))

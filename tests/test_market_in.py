@@ -13,7 +13,7 @@ mkt = load("trader-alerts", "market_in")
 # the skills that run on the NSE clock so far (milestone M1)
 PORTED = ["trader-alerts", "trader-analyst", "trader-broker", "trader-budget", "trader-entry", "trader-exit", "trader-insider", "trader-news", "trader-risk",
           "trader-scanner",
-          "trader-timemachine"]
+          "trader-timemachine", "trader-journal"]
 D = Decimal
 
 
